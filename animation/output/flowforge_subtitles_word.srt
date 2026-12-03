@@ -1,0 +1,527 @@
+1
+00:00:00,000 --> 00:00:00,150
+<font color='#FFB84D'>La</font>
+
+2
+00:00:00,150 --> 00:00:00,350
+<font color='#FFB84D'>escena</font>
+
+3
+00:00:00,350 --> 00:00:00,450
+<font color='#FFB84D'>1</font>
+
+4
+00:00:00,450 --> 00:00:00,650
+<font color='#FFB84D'>quedó</font>
+
+5
+00:00:00,650 --> 00:00:01,300
+<font color='#FFB84D'>perfecta…</font>
+
+6
+00:00:02,100 --> 00:00:02,200
+<font color='#FFB84D'>la</font>
+
+7
+00:00:02,200 --> 00:00:02,400
+<font color='#FFB84D'>escena</font>
+
+8
+00:00:02,400 --> 00:00:02,500
+<font color='#FFB84D'>2</font>
+
+9
+00:00:02,500 --> 00:00:02,800
+<font color='#FFB84D'>convirtió</font>
+
+10
+00:00:02,800 --> 00:00:02,880
+<font color='#FFB84D'>a</font>
+
+11
+00:00:02,880 --> 00:00:02,950
+<font color='#FFB84D'>tu</font>
+
+12
+00:00:02,950 --> 00:00:03,300
+<font color='#FFB84D'>protagonista</font>
+
+13
+00:00:03,300 --> 00:00:03,380
+<font color='#FFB84D'>en</font>
+
+14
+00:00:03,380 --> 00:00:03,550
+<font color='#FFB84D'>otra</font>
+
+15
+00:00:03,550 --> 00:00:04,100
+<font color='#FFB84D'>persona.</font>
+
+16
+00:00:04,500 --> 00:00:04,620
+<font color='#FFB84D'>Y</font>
+
+17
+00:00:04,620 --> 00:00:04,850
+<font color='#FFB84D'>ahora</font>
+
+18
+00:00:04,850 --> 00:00:05,050
+<font color='#FFB84D'>tienes</font>
+
+19
+00:00:05,050 --> 00:00:05,120
+<font color='#FFB84D'>que</font>
+
+20
+00:00:05,120 --> 00:00:05,380
+<font color='#FFB84D'>repetir</font>
+
+21
+00:00:05,380 --> 00:00:05,430
+<font color='#FFB84D'>el</font>
+
+22
+00:00:05,430 --> 00:00:05,650
+<font color='#FFB84D'>prompt,</font>
+
+23
+00:00:05,650 --> 00:00:05,950
+<font color='#FFB84D'>cambiar</font>
+
+24
+00:00:05,950 --> 00:00:06,300
+<font color='#FFB84D'>referencias,</font>
+
+25
+00:00:06,300 --> 00:00:06,650
+<font color='#FFB84D'>regenerar</font>
+
+26
+00:00:06,650 --> 00:00:07,000
+<font color='#FFB84D'>imágenes</font>
+
+27
+00:00:07,000 --> 00:00:07,070
+<font color='#FFB84D'>y</font>
+
+28
+00:00:07,070 --> 00:00:07,300
+<font color='#FFB84D'>volver</font>
+
+29
+00:00:07,300 --> 00:00:07,370
+<font color='#FFB84D'>a</font>
+
+30
+00:00:07,370 --> 00:00:07,800
+<font color='#FFB84D'>empezar.</font>
+
+31
+00:00:07,800 --> 00:00:07,950
+<font color='#FFB84D'>Una</font>
+
+32
+00:00:07,950 --> 00:00:08,020
+<font color='#FFB84D'>y</font>
+
+33
+00:00:08,020 --> 00:00:08,200
+<font color='#FFB84D'>otra</font>
+
+34
+00:00:08,200 --> 00:00:08,600
+<font color='#FFB84D'>vez.</font>
+
+35
+00:00:11,000 --> 00:00:11,250
+<font color='#FFB84D'>Mientras</font>
+
+36
+00:00:11,250 --> 00:00:11,450
+<font color='#FFB84D'>tanto,</font>
+
+37
+00:00:11,450 --> 00:00:11,550
+<font color='#FFB84D'>tus</font>
+
+38
+00:00:11,550 --> 00:00:11,800
+<font color='#FFB84D'>escenas</font>
+
+39
+00:00:11,800 --> 00:00:11,870
+<font color='#FFB84D'>se</font>
+
+40
+00:00:11,870 --> 00:00:12,150
+<font color='#FFB84D'>acumulan,</font>
+
+41
+00:00:12,150 --> 00:00:12,230
+<font color='#FFB84D'>tus</font>
+
+42
+00:00:12,230 --> 00:00:12,550
+<font color='#FFB84D'>archivos</font>
+
+43
+00:00:12,550 --> 00:00:12,620
+<font color='#FFB84D'>se</font>
+
+44
+00:00:12,620 --> 00:00:13,000
+<font color='#FFB84D'>desordenan</font>
+
+45
+00:00:13,000 --> 00:00:13,070
+<font color='#FFB84D'>y</font>
+
+46
+00:00:13,070 --> 00:00:13,350
+<font color='#FFB84D'>producir</font>
+
+47
+00:00:13,350 --> 00:00:13,420
+<font color='#FFB84D'>un</font>
+
+48
+00:00:13,420 --> 00:00:13,550
+<font color='#FFB84D'>solo</font>
+
+49
+00:00:13,550 --> 00:00:13,780
+<font color='#FFB84D'>vídeo</font>
+
+50
+00:00:13,780 --> 00:00:14,050
+<font color='#FFB84D'>empieza</font>
+
+51
+00:00:14,050 --> 00:00:14,120
+<font color='#FFB84D'>a</font>
+
+52
+00:00:14,120 --> 00:00:14,450
+<font color='#FFB84D'>consumir</font>
+
+53
+00:00:14,450 --> 00:00:15,000
+<font color='#FFB84D'>horas.</font>
+
+54
+00:00:19,000 --> 00:00:19,120
+<font color='#FFB84D'>Por</font>
+
+55
+00:00:19,120 --> 00:00:19,250
+<font color='#FFB84D'>eso</font>
+
+56
+00:00:19,250 --> 00:00:19,450
+<font color='#FFB84D'>existe</font>
+
+57
+00:00:19,450 --> 00:00:19,850
+<font color='#FFB84D'>FlowForge:</font>
+
+58
+00:00:19,850 --> 00:00:19,930
+<font color='#FFB84D'>una</font>
+
+59
+00:00:19,930 --> 00:00:20,200
+<font color='#FFB84D'>herramienta</font>
+
+60
+00:00:20,200 --> 00:00:20,450
+<font color='#FFB84D'>diseñada</font>
+
+61
+00:00:20,450 --> 00:00:20,550
+<font color='#FFB84D'>para</font>
+
+62
+00:00:20,550 --> 00:00:20,850
+<font color='#FFB84D'>automatizar</font>
+
+63
+00:00:20,850 --> 00:00:20,920
+<font color='#FFB84D'>y</font>
+
+64
+00:00:20,920 --> 00:00:21,200
+<font color='#FFB84D'>organizar</font>
+
+65
+00:00:21,200 --> 00:00:21,270
+<font color='#FFB84D'>tu</font>
+
+66
+00:00:21,270 --> 00:00:21,550
+<font color='#FFB84D'>producción</font>
+
+67
+00:00:21,550 --> 00:00:21,620
+<font color='#FFB84D'>con</font>
+
+68
+00:00:21,620 --> 00:00:21,900
+<font color='#FFB84D'>IA.</font>
+
+69
+00:00:21,900 --> 00:00:22,150
+<font color='#FFB84D'>Genera</font>
+
+70
+00:00:22,150 --> 00:00:22,220
+<font color='#FFB84D'>tus</font>
+
+71
+00:00:22,220 --> 00:00:22,450
+<font color='#FFB84D'>escenas,</font>
+
+72
+00:00:22,450 --> 00:00:22,750
+<font color='#FFB84D'>administra</font>
+
+73
+00:00:22,750 --> 00:00:22,820
+<font color='#FFB84D'>tus</font>
+
+74
+00:00:22,820 --> 00:00:23,100
+<font color='#FFB84D'>archivos</font>
+
+75
+00:00:23,100 --> 00:00:23,170
+<font color='#FFB84D'>y</font>
+
+76
+00:00:23,170 --> 00:00:23,400
+<font color='#FFB84D'>mantén</font>
+
+77
+00:00:23,400 --> 00:00:23,470
+<font color='#FFB84D'>tus</font>
+
+78
+00:00:23,470 --> 00:00:23,750
+<font color='#FFB84D'>proyectos</font>
+
+79
+00:00:23,750 --> 00:00:23,830
+<font color='#FFB84D'>bajo</font>
+
+80
+00:00:23,830 --> 00:00:24,100
+<font color='#FFB84D'>control</font>
+
+81
+00:00:24,100 --> 00:00:24,180
+<font color='#FFB84D'>desde</font>
+
+82
+00:00:24,180 --> 00:00:24,250
+<font color='#FFB84D'>un</font>
+
+83
+00:00:24,250 --> 00:00:24,380
+<font color='#FFB84D'>mismo</font>
+
+84
+00:00:24,380 --> 00:00:24,800
+<font color='#FFB84D'>lugar.</font>
+
+85
+00:00:28,000 --> 00:00:28,280
+<font color='#FFB84D'>Organiza</font>
+
+86
+00:00:28,280 --> 00:00:28,350
+<font color='#FFB84D'>tus</font>
+
+87
+00:00:28,350 --> 00:00:28,700
+<font color='#FFB84D'>generaciones</font>
+
+88
+00:00:28,700 --> 00:00:29,200
+<font color='#FFB84D'>automáticamente,</font>
+
+89
+00:00:29,200 --> 00:00:29,450
+<font color='#FFB84D'>trabaja</font>
+
+90
+00:00:29,450 --> 00:00:29,520
+<font color='#FFB84D'>con</font>
+
+91
+00:00:29,520 --> 00:00:29,850
+<font color='#FFB84D'>referencias</font>
+
+92
+00:00:29,850 --> 00:00:29,920
+<font color='#FFB84D'>de</font>
+
+93
+00:00:29,920 --> 00:00:30,300
+<font color='#FFB84D'>personajes</font>
+
+94
+00:00:30,300 --> 00:00:30,380
+<font color='#FFB84D'>para</font>
+
+95
+00:00:30,380 --> 00:00:30,650
+<font color='#FFB84D'>mantener</font>
+
+96
+00:00:30,650 --> 00:00:30,720
+<font color='#FFB84D'>su</font>
+
+97
+00:00:30,720 --> 00:00:31,100
+<font color='#FFB84D'>continuidad</font>
+
+98
+00:00:31,100 --> 00:00:31,170
+<font color='#FFB84D'>y</font>
+
+99
+00:00:31,170 --> 00:00:31,400
+<font color='#FFB84D'>dedica</font>
+
+100
+00:00:31,400 --> 00:00:31,550
+<font color='#FFB84D'>menos</font>
+
+101
+00:00:31,550 --> 00:00:31,750
+<font color='#FFB84D'>tiempo</font>
+
+102
+00:00:31,750 --> 00:00:31,820
+<font color='#FFB84D'>a</font>
+
+103
+00:00:31,820 --> 00:00:32,049
+<font color='#FFB84D'>tareas</font>
+
+104
+00:00:32,049 --> 00:00:32,549
+<font color='#FFB84D'>repetitivas.</font>
+
+105
+00:00:37,000 --> 00:00:37,180
+<font color='#FFB84D'>Deja</font>
+
+106
+00:00:37,180 --> 00:00:37,250
+<font color='#FFB84D'>de</font>
+
+107
+00:00:37,250 --> 00:00:37,550
+<font color='#FFB84D'>pelearte</font>
+
+108
+00:00:37,550 --> 00:00:37,620
+<font color='#FFB84D'>con</font>
+
+109
+00:00:37,620 --> 00:00:37,720
+<font color='#FFB84D'>cada</font>
+
+110
+00:00:37,720 --> 00:00:37,950
+<font color='#FFB84D'>escena</font>
+
+111
+00:00:37,950 --> 00:00:38,020
+<font color='#FFB84D'>y</font>
+
+112
+00:00:38,020 --> 00:00:38,250
+<font color='#FFB84D'>empieza</font>
+
+113
+00:00:38,250 --> 00:00:38,320
+<font color='#FFB84D'>a</font>
+
+114
+00:00:38,320 --> 00:00:38,700
+<font color='#FFB84D'>concentrarte</font>
+
+115
+00:00:38,700 --> 00:00:38,770
+<font color='#FFB84D'>en</font>
+
+116
+00:00:38,770 --> 00:00:38,830
+<font color='#FFB84D'>lo</font>
+
+117
+00:00:38,830 --> 00:00:38,920
+<font color='#FFB84D'>que</font>
+
+118
+00:00:38,920 --> 00:00:39,200
+<font color='#FFB84D'>realmente</font>
+
+119
+00:00:39,200 --> 00:00:39,500
+<font color='#FFB84D'>importa:</font>
+
+120
+00:00:39,500 --> 00:00:39,750
+<font color='#FFB84D'>contar</font>
+
+121
+00:00:39,750 --> 00:00:40,200
+<font color='#FFB84D'>historias.</font>
+
+122
+00:00:41,500 --> 00:00:41,780
+<font color='#FFB84D'>Conoce</font>
+
+123
+00:00:41,780 --> 00:00:42,250
+<font color='#FFB84D'>FlowForge.</font>
+
+124
+00:00:42,250 --> 00:00:42,330
+<font color='#FFB84D'>Tu</font>
+
+125
+00:00:42,330 --> 00:00:42,600
+<font color='#FFB84D'>producción</font>
+
+126
+00:00:42,600 --> 00:00:42,670
+<font color='#FFB84D'>con</font>
+
+127
+00:00:42,670 --> 00:00:42,850
+<font color='#FFB84D'>IA</font>
+
+128
+00:00:42,850 --> 00:00:43,050
+<font color='#FFB84D'>puede</font>
+
+129
+00:00:43,050 --> 00:00:43,130
+<font color='#FFB84D'>ir</font>
+
+130
+00:00:43,130 --> 00:00:43,300
+<font color='#FFB84D'>mucho</font>
+
+131
+00:00:43,300 --> 00:00:43,420
+<font color='#FFB84D'>más</font>
+
+132
+00:00:43,420 --> 00:00:44,000
+<font color='#FFB84D'>allá.</font>

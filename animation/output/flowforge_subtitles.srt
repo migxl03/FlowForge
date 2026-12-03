@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:04,000
+La escena 1 quedó perfecta… la escena 2 convirtió a tu protagonista en otra persona.
+
+2
+00:00:04,000 --> 00:00:10,000
+Y ahora tienes que repetir el prompt, cambiar referencias, regenerar imágenes y volver a empezar. Una y otra vez.
+
+3
+00:00:10,000 --> 00:00:18,000
+Mientras tanto, tus escenas se acumulan, tus archivos se desordenan y producir un solo vídeo empieza a consumir horas.
+
+4
+00:00:18,000 --> 00:00:27,000
+Por eso existe FlowForge: una herramienta diseñada para automatizar y organizar tu producción con IA. Genera tus escenas, administra tus archivos y mantén tus proyectos bajo control desde un mismo lugar.
+
+5
+00:00:27,000 --> 00:00:36,000
+Organiza tus generaciones automáticamente, trabaja con referencias de personajes para mantener su continuidad y dedica menos tiempo a tareas repetitivas.
+
+6
+00:00:36,000 --> 00:00:41,000
+Deja de pelearte con cada escena y empieza a concentrarte en lo que realmente importa: contar historias.
+
+7
+00:00:41,000 --> 00:00:45,000
+Conoce FlowForge. Tu producción con IA puede ir mucho más allá.

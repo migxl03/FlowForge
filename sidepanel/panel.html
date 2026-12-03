@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="stylesheet" href="panel.css" />
+  <title>FlowForge</title>
+</head>
+<body>
+  <!-- Iconos lineales (trazos estilo Lucide). Se usan con <svg class="i"><use href="#i-…"/></svg>. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V10M18 20V4"/></symbol>
+    <!-- Iconos para toast -->
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6m0-6 6 6"/></symbol>
+    <symbol id="i-info-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="12" r="4"/></symbol>
+  </svg>
+
+  <main class="app">
+    <!-- Cabecera -->
+    <header class="app-header">
+      <img class="logo" src="../icons/icon128.png" alt="" width="44" height="44" />
+      <div>
+        <h1>FlowForge</h1>
+        <p class="subtitle">Convierte tus ideas en contenido con IA.</p>
+      </div>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+        <div class="theme-selector" style="display: flex; align-items: center; gap: 6px;">
+          <label for="themeSelect" style="font-size: 11px; color: var(--text-secondary);">Tema</label>
+          <select id="themeSelect" class="input" style="font-size: 12px; width: auto; min-width: 100px;">
+            <option value="dark">Oscuro</option>
+            <option value="light">Claro</option>
+            <option value="system">Sistema</option>
+          </select>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost btn-icon" aria-label="Cambiar tema" title="Cambiar tema (Oscuro/Claro/Sistema)">
+          <svg class="i" id="themeIcon"><use href="#i-palette"/></svg>
+        </button>
+        <button id="avatarBtn" class="btn btn-ghost btn-icon" aria-label="Perfil" title="Perfil (Modo personal)" style="margin-left: 4px;">
+          <svg class="i" id="avatarIcon"><use href="#i-user"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Versión antigua / pausa global -->
+    <section id="view-needsUpdate" class="card notice" hidden>
+      <svg class="i"><use href="#i-alert"/></svg>
+      <p>Actualiza la extensión para seguir usándola.</p>
+      <button id="updateBtn" class="btn btn-link">Cómo actualizar<svg class="i i-sm"><use href="#i-chevron"/></svg></button>
+    </section>
+    <section id="view-paused" class="card notice" hidden>
+      <svg class="i"><use href="#i-info"/></svg>
+      <p id="pausedMsg">Servicio en mantenimiento, vuelve en un rato.</p>
+    </section>
+
+    <!-- Con sesión -->
+    <section id="view-account">
+      <!-- Cuenta -->
+      <div id="accountHeader" class="card account">
+        <div id="avatar" class="avatar" aria-hidden="true">P</div>
+        <div class="account-info">
+          <div id="accountEmail" class="account-email">Personal</div>
+          <div id="accountPlan" class="account-plan"><span class="badge">Personal</span>Funciones locales</div>
+          <div id="personalModeLabel" class="hint">Modo personal</div>
+        </div>
+      </div>
+
+      <!-- Aviso de actividad inusual (0.6.2): común a las tres pantallas; lo pinta brake-ui.js -->
+      <div id="brakeBanner" class="brake" role="status" hidden>
+        <strong class="brake-head"></strong>
+        <span class="brake-text"></span>
+      </div>
+      <!-- Aviso de rechazos por políticas (0.6.4): común a las tres pantallas; lo pinta reject-ui.js -->
+      <div id="rejectBanner" class="brake" role="status" hidden>
+        <strong class="brake-head"></strong>
+        <span class="brake-text"></span>
+      </div>
+
+      <!-- Pantalla: Texto→Escena (todo lo de antes) | Foto→Vídeo (función 004) -->
+      <div class="screen-switch segmented" role="tablist" aria-label="Pantalla">
+        <button id="screenScene" class="seg active" role="tab" aria-selected="true" aria-controls="sceneScreen" tabindex="0">Texto→Escena</button>
+        <button id="screenFrames" class="seg" role="tab" aria-selected="false" aria-controls="framesCard" tabindex="-1">Foto→Vídeo</button>
+        <button id="screenStory" class="seg" role="tab" aria-selected="false" aria-controls="storyScreen" tabindex="-1">Historia</button>
+      </div>
+      <div id="sceneScreen" role="tabpanel" aria-labelledby="screenScene" tabindex="0">
+
+      <!-- Prompt -->
+      <!-- Instrucciones del lote (función 002) -->
+      <section id="instrCard" class="card instr">
+        <div class="card-head">
+          <h2 class="card-title"><svg class="i"><use href="#i-file"/></svg>Instrucciones del lote</h2>
+          <button id="instrToggle" class="btn btn-ghost btn-icon" aria-expanded="true" aria-label="Plegar o desplegar instrucciones">
+            <svg class="i"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+        <div id="instrBody">
+          <div class="field"><label for="instrStyle">Estilo</label><select id="instrStyle" class="input"></select></div>
+          <div id="instrStyleBox" class="field" hidden>
+            <label for="instrStyleText">Frase del estilo <button id="instrStyleReset" class="link-btn" type="button">Restaurar</button></label>
+            <textarea id="instrStyleText" class="input instr-style" maxlength="500" spellcheck="false"></textarea>
+          </div>
+          <div class="field">
+            <label for="instrText">Indicaciones</label>
+            <textarea id="instrText" class="input" maxlength="2000" spellcheck="false" placeholder="Ej: Mantén exactamente a @cristhian con el cuerpo de @cuerpodecristhian, misma ropa y continuidad entre escenas."></textarea>
+          </div>
+          <p id="instrTags" class="hint"></p>
+          <p class="hint">Se aplican a los prompts que añadas a partir de ahora.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><svg class="i"><use href="#i-file"/></svg>Prompt</h2>
+          <div class="segmented" role="group" aria-label="Añadir como">
+            <button id="modeImage" class="seg"><svg class="i"><use href="#i-image"/></svg>Imagen</button>
+            <button id="modeVideo" class="seg"><svg class="i"><use href="#i-video"/></svg>Vídeo</button>
+          </div>
+        </div>
+
+        <div class="textarea-wrap">
+          <textarea id="prompts" class="input" spellcheck="false" placeholder="Un prompt por línea.&#10;Para nombrar el archivo: NOMBRE | prompt&#10;Ej: SCENE 1 | un robot en el desierto"></textarea>
+          <span id="promptCount" class="counter">0 prompts</span>
+        </div>
+
+        <p class="hint hint-icon"><svg class="i"><use href="#i-info"/></svg>
+          <span>Opcional: escribe <code>NOMBRE | prompt</code> y el archivo se guardará como <code>NOMBRE</code>. Si no, se numera automáticamente.</span>
+        </p>
+
+        <label id="dropZone" class="dropzone" for="file">
+          <span class="dz-icon"><svg class="i"><use href="#i-upload"/></svg></span>
+          <span class="dz-text">
+            <span class="dz-title">Subir archivo .txt de prompts</span>
+            <span class="dz-sub">Haz clic o arrástralo aquí · un prompt por línea</span>
+          </span>
+          <input type="file" id="file" accept=".txt" class="visually-hidden" />
+        </label>
+
+        <button id="add" class="btn btn-secondary btn-block"><svg class="i"><use href="#i-plus"/></svg>Añadir a la cola</button>
+      </section>
+
+      <!-- Referencias (función 001) -->
+      <section id="refsCard" class="card refs">
+        <div class="card-head">
+          <h2 class="card-title"><svg class="i"><use href="#i-image"/></svg>Referencias</h2>
+          <button id="refsToggle" class="btn btn-ghost btn-icon" aria-expanded="true" aria-label="Plegar o desplegar referencias">
+            <svg class="i"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+        <div id="refsBody">
+          <div class="refs-libbar">
+            <label for="refsLibSelect" class="visually-hidden">Biblioteca activa</label>
+            <select id="refsLibSelect" class="input"></select>
+            <button id="refsRename" class="btn btn-ghost">Renombrar</button>
+            <button id="refsDeleteLib" class="btn btn-ghost">Eliminar</button>
+            <span id="refsCount" class="refs-count"></span>
+          </div>
+          <p id="refsState" class="hint"></p>
+          <div id="refsGrid" class="refs-grid"></div>
+          <p class="hint">Consejo: usa fotos con una sola pose y sin textos. Las láminas con varias poses o rótulos pueden copiarse tal cual en el resultado.</p>
+          <div id="refsForm" class="refs-form" hidden>
+            <img id="refsFormPreview" class="refs-preview" alt="" />
+            <div class="field"><label for="refsTag">Etiqueta</label><input id="refsTag" class="input" placeholder="@hero" maxlength="31" /></div>
+            <p id="refsFormMsg" class="hint"></p>
+            <div class="refs-form-actions">
+              <button id="refsSave" class="btn btn-primary" disabled>Guardar</button>
+              <button id="refsReplace" class="btn btn-secondary" hidden>Reemplazar imagen</button>
+              <button id="refsDelete" class="btn btn-ghost" hidden>Eliminar</button>
+              <button id="refsCancel" class="btn btn-ghost">Cancelar</button>
+            </div>
+          </div>
+          <input type="file" id="refsFile" accept="image/png,image/jpeg,image/webp" class="visually-hidden" />
+          <div id="refsDialog" class="refs-dialog" role="dialog" aria-modal="true" aria-labelledby="refsDialogText" hidden>
+            <p id="refsDialogText"></p>
+            <input id="refsDialogInput" class="input" hidden maxlength="40" />
+            <div class="refs-form-actions">
+              <button id="refsDialogOk" class="btn btn-primary">Aceptar</button>
+              <button id="refsDialogCancel" class="btn btn-ghost">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <section id="framesCard" class="card frames" role="tabpanel" aria-labelledby="screenFrames" tabindex="0" hidden>
+        <div class="card-head">
+          <h2 class="card-title"><svg class="i"><use href="#i-image"/></svg>Imágenes</h2>
+          <button id="framesAdd" class="btn btn-secondary"><svg class="i"><use href="#i-plus"/></svg>Añadir</button>
+        </div>
+        <input type="file" id="framesFile" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden" />
+        <input type="file" id="framesReplaceFile" accept="image/png,image/jpeg,image/webp" class="visually-hidden" />
+        <ol id="framesList" class="frames-list"></ol>
+        <label id="framesDrop" class="dropzone" for="framesFile">
+          <span class="dz-icon"><svg class="i"><use href="#i-upload"/></svg></span>
+          <span class="dz-text"><span class="dz-title">Añade o arrastra imágenes aquí</span>
+          <span class="dz-sub">PNG, JPG o WebP · hasta 50 · se ordenan por nombre</span></span>
+        </label>
+        <p id="framesMsg" class="hint" role="status"></p>
+
+        <h2 class="card-title frames-sub"><svg class="i"><use href="#i-file"/></svg>Prompts</h2>
+        <div class="textarea-wrap">
+          <textarea id="framesPrompts" class="input" spellcheck="false" placeholder="Un prompt por línea, en el mismo orden que las imágenes.&#10;Para nombrar el archivo: NOMBRE | prompt"></textarea>
+          <span id="framesPromptCount" class="counter">0 prompts</span>
+        </div>
+
+        <h2 class="card-title frames-sub"><svg class="i"><use href="#i-list"/></svg>Parejas</h2>
+        <ol id="framesPairs" class="frames-pairs"></ol>
+        <p id="framesStatus" class="frames-status"></p>
+        <button id="framesSettings" class="link-btn" type="button"></button>
+        <button id="framesGenerate" class="btn btn-primary btn-block" disabled><svg class="i"><use href="#i-play"/></svg>Generar vídeos</button>
+        <p id="framesFree" class="hint"></p>
+        <button id="framesClear" class="link-btn" type="button">Vaciar</button>
+      </section>
+
+      <section id="storyScreen" class="card story" role="tabpanel" aria-labelledby="screenStory" tabindex="0" hidden></section>
+
+      <div id="frameEdit" class="refs-dialog" role="dialog" aria-modal="true" aria-labelledby="frameEditTitle" hidden>
+        <p id="frameEditTitle"><b>Editar vídeo</b></p>
+        <div class="frame-edit-row">
+          <img id="frameEditThumb" class="refs-preview" alt="" />
+          <button id="frameEditImage" class="btn btn-secondary">Cambiar imagen</button>
+          <input type="file" id="frameEditFile" accept="image/png,image/jpeg,image/webp" class="visually-hidden" />
+        </div>
+        <div class="field"><label for="frameEditName">Nombre del archivo (opcional)</label><input id="frameEditName" class="input" maxlength="80" /></div>
+        <div class="field"><label for="frameEditPrompt">Prompt</label><textarea id="frameEditPrompt" class="input" spellcheck="false"></textarea></div>
+        <p id="frameEditMsg" class="hint"></p>
+        <div class="refs-form-actions">
+          <button id="frameEditSave" class="btn btn-primary">Guardar y reintentar</button>
+          <button id="frameEditCancel" class="btn btn-ghost">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="actions">
+        <button id="start" class="btn btn-primary"><svg class="i"><use href="#i-play"/></svg>Iniciar</button>
+        <button id="stop" class="btn btn-secondary"><svg class="i"><use href="#i-pause"/></svg>Stop</button>
+        <button id="retry" class="btn btn-secondary" title="Vuelve a poner en cola los fallidos y sigue el lote"><svg class="i"><use href="#i-retry"/></svg>Reintentar</button>
+        <button id="clear" class="btn btn-ghost"><svg class="i"><use href="#i-trash"/></svg>Vaciar</button>
+        <button id="diagnose" class="btn btn-ghost" title="Diagnosticar conexión con Google Flow"><svg class="i"><use href="#i-info"/></svg>Diagnóstico</button>
+      </div>
+      <p id="storyLockHint" class="hint" hidden>Hay una historia en marcha: termínala o pulsa «Detener la historia» para usar el lote.</p>
+
+      <div id="error" class="alert" role="alert"></div>
+
+      <div id="startReview" class="refs-dialog" hidden>
+        <p id="startReviewText"></p>
+        <div class="refs-form-actions">
+          <button id="startAnyway" class="btn btn-primary">Iniciar igualmente</button>
+          <button id="startReviewCancel" class="btn btn-ghost">Revisar</button>
+        </div>
+      </div>
+
+      <!-- Ajustes -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><svg class="i"><use href="#i-sliders"/></svg>Ajustes</h2>
+        </div>
+        <div class="settings">
+          <div class="tabs" role="tablist" aria-label="Ajustes">
+            <button id="tabGen" class="tab active" role="tab" aria-selected="true" aria-controls="paneGen" tabindex="0" data-pane="paneGen"><svg class="i"><use href="#i-sparkles"/></svg>Generación</button>
+            <button id="tabBatch" class="tab" role="tab" aria-selected="false" aria-controls="paneBatch" tabindex="-1" data-pane="paneBatch"><svg class="i"><use href="#i-list"/></svg>Lote</button>
+            <button id="tabImage" class="tab" role="tab" aria-selected="false" aria-controls="paneImage" tabindex="-1" data-pane="paneImage"><svg class="i"><use href="#i-image"/></svg>Imagen</button>
+            <button id="tabVideo" class="tab" role="tab" aria-selected="false" aria-controls="paneVideo" tabindex="-1" data-pane="paneVideo"><svg class="i"><use href="#i-video"/></svg>Vídeo</button>
+          </div>
+
+          <div class="panes">
+            <div id="paneGen" class="pane" role="tabpanel" aria-labelledby="tabGen" tabindex="0">
+              <div class="field"><label for="retries">Reintentos por prompt</label><input type="number" id="retries" class="input" min="0" /></div>
+              <div class="field"><label for="delay">Pausa entre generaciones (s)</label><input type="number" id="delay" class="input" min="5" /><p class="hint">Mínimo 5 s (8 s con Nano Banana Pro), más unos segundos al azar: así Google Flow no frena tus generaciones.</p></div>
+              <div class="field"><label for="folder">Carpeta de descarga</label><input type="text" id="folder" class="input" /></div>
+            </div>
+
+            <div id="paneBatch" class="pane" role="tabpanel" aria-labelledby="tabBatch" tabindex="0" hidden>
+              <div class="field"><label for="batchSize">Pausa extra cada N prompts</label><input type="number" id="batchSize" class="input" min="1" max="50" /><p class="hint">Cada cuántos prompts hacer pausa extra anti-límites. 1 = solo pausa normal.</p></div>
+              <div class="field"><label for="batchPauseSec">Pausa extra (s)</label><input type="number" id="batchPauseSec" class="input" min="1" max="300" /><p class="hint">Segundos extra al alcanzar el tamaño de lote.</p></div>
+              <hr style="margin:12px 0; border-color:var(--border);">
+              <div class="field checkbox-field"><input type="checkbox" id="compoundPrompts" /><label for="compoundPrompts">Modo compuesto: separar prompts por párrafos</label><p class="hint">Separa tu texto en múltiples prompts (uno por párrafo/grupo) y los procesa <b>uno a uno secuencialmente</b>. Cada prompt genera su imagen garantizada.</p></div>
+              <div class="field"><label for="compoundSeparator">Separador entre prompts</label><input type="text" id="compoundSeparator" class="input" placeholder="\n\n" /><p class="hint">Cómo separar cada prompt. Deja vacío para usar línea en blanco (párrafos).</p></div>
+              <div class="field checkbox-field"><input type="checkbox" id="runInBackground" /><label for="runInBackground">Seguir generando en segundo plano al cerrar el panel</label></div>
+            </div>
+
+            <div id="paneImage" class="pane" role="tabpanel" aria-labelledby="tabImage" tabindex="0" hidden>
+              <div class="field"><label for="ratio">Formato</label><select id="ratio" class="input"></select></div>
+              <div class="field"><label for="model">Modelo</label><select id="model" class="input"></select></div>
+              <div class="field"><label for="maxTime">Tiempo máx. por imagen (s)</label><input type="number" id="maxTime" class="input" min="60" /></div>
+            </div>
+
+            <div id="paneVideo" class="pane" role="tabpanel" aria-labelledby="tabVideo" tabindex="0" hidden>
+              <div id="videoSettings">
+                <div class="field"><label for="videoRatio">Formato</label><select id="videoRatio" class="input"></select></div>
+                <div class="field"><label for="videoModel">Modelo</label><select id="videoModel" class="input"></select></div>
+                <div id="resRow" class="field"><label for="videoResolution">Resolución</label><select id="videoResolution" class="input"></select></div>
+                <div id="durRow" class="field"><label for="videoDuration">Duración</label><select id="videoDuration" class="input"></select></div>
+                <div class="field"><label for="maxTimeVideo">Tiempo máx. por vídeo (s)</label><input type="number" id="maxTimeVideo" class="input" min="180" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Registro -->
+      <section id="runCard" class="card">
+        <div class="card-head wrap">
+          <h2 class="card-title"><svg class="i"><use href="#i-list"/></svg>Registro</h2>
+          <span id="runState" class="chip">Parado</span>
+          <button id="autoTag" class="btn btn-ghost" title="Volver a buscar las @etiquetas de la biblioteca activa en los prompts pendientes">Auto-Tag</button>
+        </div>
+        <div class="stats" id="progress">
+          <span class="stat"><i class="dot dot-done"></i>Hechas <b id="cntDone">0</b></span>
+          <span class="stat"><i class="dot dot-pending"></i>En cola <b id="cntPending">0</b></span>
+          <span class="stat"><i class="dot dot-running"></i>Generando <b id="cntRunning">0</b></span>
+          <span class="stat"><i class="dot dot-error"></i>Errores <b id="cntError">0</b></span>
+        </div>
+        <p id="refsSummary" class="hint"></p>
+        <p id="autoTagNote" class="hint" role="status" hidden></p>
+        <ul id="queue" class="queue"></ul>
+      </section>
+    </section>
+    <p class="wn-foot"><button id="whatsNewOpen" class="link-btn" type="button">Novedades</button> · <button id="helpOpen" class="link-btn" type="button">Ayuda</button></p>
+  </main>
+
+  <!-- Cartel de novedades (sale una vez por versión; ver shared/whats-new.js) -->
+  <div id="whatsNew" class="wn" role="dialog" aria-modal="true" aria-labelledby="wnTitle" hidden>
+    <div class="wn-scroll">
+      <header class="wn-head">
+        <span class="wn-brand"><img src="../icons/icon48.png" alt="" /><span>FlowForge</span></span>
+        <span class="wn-pill"><i></i>v <span class="wn-ver"></span></span>
+      </header>
+      <h1 id="wnTitle" class="wn-title">FlowForge <span class="wn-ver-title"></span><br />con el nuevo Omni 1.2 de Google.</h1>
+      <p class="wn-sub">Google añadió a Flow su nuevo modelo de vídeo Omni 1.2 Flash. Ya puedes elegirlo en la extensión, en lotes y en Historia.</p>
+
+      <article class="wn-card">
+        <span class="wn-num">01</span>
+        <span class="wn-ico"><svg class="i"><use href="#i-video"/></svg></span>
+        <div><h2>Nuevo: Omni 1.2 Flash.</h2><p>Elígelo en Ajustes → Vídeo. Sus vídeos duran de 3 a 15 segundos: tú eliges los segundos y la extensión los pone en Flow. Los de más de 10 s gastan más créditos (15 s = 20 créditos). Omni 1.1 sigue siendo el modelo por defecto.</p></div>
+      </article>
+
+      <article class="wn-card">
+        <span class="wn-num">02</span>
+        <span class="wn-ico"><svg class="i"><use href="#i-image"/></svg></span>
+        <div><h2>Las referencias @ vuelven a funcionar.</h2><p>Google cambió el selector de imágenes de Flow y las escenas con @personaje fallaban con «Flow no generó la foto». Ya se adjuntan bien otra vez.</p></div>
+      </article>
+      <article class="wn-card">
+        <span class="wn-num">03</span>
+        <span class="wn-ico"><svg class="i"><use href="#i-video"/></svg></span>
+        <div><h2>Vídeos que sí se descargan.</h2><p>En proyectos con muchas imágenes o en pantallas de laptop, el vídeo se generaba pero no se descargaba. Ahora se detecta y se guarda solo, en laptop y en pantalla grande.</p></div>
+      </article>
+
+      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-check"/></svg></span><p><b>Arreglado:</b> si Google bloquea la descarga de un vídeo, la extensión te lo dice claro (antes decía que se había guardado). Y el vídeo ya no se pide dos veces.</p></div>
+      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-gear"/></svg></span><p><b>Nuevo:</b> si Google rechaza varios prompts en un día, verás un aviso amarillo (3) o naranja (5, y el lote se pausa). Muchos rechazos hacen que Google frene tu cuenta: cambia el texto antes de repetir.</p></div>
+      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-sparkles"/></svg></span><p><b>Consejo:</b> en laptop verás que Flow abre el vídeo un momento y vuelve a la cuadrícula: es la extensión cogiendo el enlace. No toques la pestaña mientras tanto.</p></div>
+    </div>
+    <div class="wn-actions">
+      <button id="whatsNewStart" class="wn-btn" type="button">Empezar <svg class="i"><use href="#i-chevron"/></svg></button>
+    </div>
+  </div>
+
+  <!-- 0.6.2: confirmación si se intenta generar durante el aviso de actividad inusual -->
+  <div id="brakeConfirm" class="brake-modal" role="dialog" aria-modal="true" aria-labelledby="brakeConfirmTitle" hidden>
+    <div class="brake-box">
+      <h2 id="brakeConfirmTitle" class="brake-title">⚠️ Mejor espera un poco</h2>
+      <p id="brakeConfirmText" class="brake-body"></p>
+      <button id="brakeWait" class="btn btn-primary btn-block" type="button">Esperar (recomendado)</button>
+      <button id="brakeGo" class="link-btn brake-go" type="button">Reintentar igualmente</button>
+    </div>
+  </div>
+
+  <!-- 0.8.1: Centro de ayuda (lo pinta help-ui.js a partir de shared/help-content.js) -->
+  <div id="helpCenter" class="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="help-box">
+      <header class="help-head">
+        <h2 id="helpTitle">Centro de ayuda</h2>
+        <button id="helpClose" class="btn btn-ghost btn-icon" type="button" aria-label="Cerrar la ayuda"><svg class="i"><use href="#i-x"/></svg></button>
+      </header>
+      <input id="helpSearch" class="input" type="search" placeholder="Buscar: error, vídeo, descarga…" autocomplete="off" aria-label="Buscar en la ayuda" />
+      <div id="helpBody" class="help-body"></div>
+      <p id="helpEmpty" class="hint" hidden>No encontré nada con esas palabras. Prueba con otra (por ejemplo «descarga» o «vídeo»).</p>
+    </div>
+  </div>
+
+  <!-- Perfil / Avatar modal -->
+  <div id="avatarModal" class="help" role="dialog" aria-modal="true" aria-labelledby="avatarTitle" hidden>
+    <div class="help-box" style="max-width: 400px;">
+      <header class="help-head">
+        <h2 id="avatarTitle">Tu perfil</h2>
+        <button id="avatarClose" class="btn btn-ghost btn-icon" type="button" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
+      </header>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0;">
+        <div id="avatarPreview" class="avatar" style="width: 80px; height: 80px; font-size: 32px; border: 3px solid var(--accent);">P</div>
+        <label class="btn btn-secondary" style="cursor: pointer;">
+          <svg class="i"><use href="#i-camera"/></svg> Cambiar avatar
+          <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" class="visually-hidden" />
+        </label>
+        <p class="hint" style="text-align: center;">Modo personal: los datos se guardan localmente en tu navegador.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

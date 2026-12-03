@@ -1,0 +1,25 @@
+ELEVENLABS VOICE DIRECTION
+=========================
+Model: Eleven Multilingual v2
+Voice: Male, 30-35, Professional, Warm, Deep
+Settings: Stability=0.35, Similarity=0.85, Style=0.15, Speaker Boost=ON
+
+KEY DIRECTIONS:
+1. HOOK (0:00-0:04.5): FRUSTRACIÓN REAL. Voz tensa, "perfecta…" con micro-quiebre.
+   PAUSA EXACTA 0.85s después de "perfecta…"
+   ENFATIZAR "otra persona" con pitch +3%, rate 0.85, volume +10%
+
+2. IDENTIFICACIÓN (4.5-11): EMPATÍA CERCANA. Como hablando a un amigo.
+   "Una y otra vez" con cansancio resignado.
+
+3. AMPLIFICACIÓN (11-19): PESO, PREOCUPACIÓN. Grave, pausado.
+
+4. SOLUCIÓN (19-28): AUTORIDAD CONFIABLE. Clara, profesional, "FlowForge" con orgullo.
+
+5. BENEFICIOS (28-37): ENERGÍA POSITIVA. Más rápido, claro, sonríe con la voz.
+
+6. TRANSFORMACIÓN (37-41.5): INSPIRACIÓN, LIBERACIÓN. Pitch +1%, "contar historias" = climax emocional.
+
+7. CTA (41.5-45): DIRECTO, ACCIÓN. "Conoce FlowForge" = comando. Final seguro.
+
+OUTPUT: 48kHz WAV + MP3 320kbps. Normalize -14 LUFS.

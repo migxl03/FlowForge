@@ -1,0 +1,10 @@
+# Normaliza texto a LF y evita conversiones sorpresa en Windows.
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp4 binary
+*.zip binary

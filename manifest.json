@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "FlowForge",
+  "version": "0.8.25",
+  "description": "Automatiza lotes de imágenes y vídeos en Google Flow con clics reales, cola persistente y descargas ordenadas.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "downloads",
+    "scripting",
+    "sidePanel",
+    "debugger",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://flow.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/panel.html"
+  },
+  "action": {
+    "default_title": "FlowForge",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://flow.google.com/*"
+      ],
+      "js": [
+        "content/loader.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/flow-agent.js",
+        "content/selectors.js",
+        "content/page-hook.js",
+        "shared/messages.js",
+        "shared/flow-options.js",
+        "shared/queue-model.js",
+        "shared/default-config.js",
+        "content/flow-refs.js",
+        "shared/references.js",
+        "shared/instructions.js",
+        "shared/frames.js",
+        "content/flow-frames.js",
+        "content/flow-story.js",
+        "shared/story.js",
+        "shared/personal-limits.js",
+        "shared/anti-detection.js"
+      ],
+      "matches": [
+        "https://flow.google.com/*"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

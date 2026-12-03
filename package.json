@@ -1,0 +1,15 @@
+{
+  "name": "flowforge-extension",
+  "version": "0.8.25",
+  "private": true,
+  "type": "module",
+  "description": "FlowForge: automatización de lotes en Google Flow (extensión MV3).",
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "test": "node --test",
+    "qa": "npm run verify && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

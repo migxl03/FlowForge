@@ -1,0 +1,36 @@
+<speak>
+  <prosody rate="0.92" pitch="-2%" volume="medium">
+    <!-- HOOK: FRUSTRACIÓN REAL, GANACHO INMEDIATO -->
+    <emphasis level="moderate">La escena 1 quedó perfecta…</emphasis>
+    <break time="850ms"/>  <!-- PAUSA CRÍTICA: 0.85s -->
+    <emphasis level="strong">la escena 2 convirtió a tu protagonista en <prosody pitch="+3%" rate="0.85">otra persona</prosody>.</emphasis>
+    
+    <!-- IDENTIFICACIÓN: EMPATÍA, CERCANÍA -->
+    <break time="300ms"/>
+    Y ahora tienes que repetir el prompt, cambiar referencias, regenerar imágenes y volver a empezar.
+    <break time="200ms"/>
+    Una y otra vez.
+    
+    <!-- AMPLIFICACIÓN: PESO, PREOCUPACIÓN -->
+    <break time="300ms"/>
+    Mientras tanto, tus escenas se acumulan, tus archivos se desordenan y producir un solo vídeo empieza a consumir horas.
+    
+    <!-- SOLUCIÓN: AUTORIDAD, CONFIANZA, CLARIDAD -->
+    <break time="400ms"/>
+    <prosody rate="0.95" pitch="-1%">Por eso existe <emphasis level="moderate">FlowForge</emphasis>: una herramienta diseñada para automatizar y organizar tu producción con IA.</prosody>
+    <break time="150ms"/>
+    Genera tus escenas, administra tus archivos y mantén tus proyectos bajo control desde un mismo lugar.
+    
+    <!-- BENEFICIOS: ENERGÍA POSITIVA, CLARIDAD -->
+    <break time="300ms"/>
+    <prosody rate="1.0">Organiza tus generaciones automáticamente, trabaja con referencias de personajes para mantener su continuidad y dedica menos tiempo a tareas repetitivas.</prosody>
+    
+    <!-- TRANSFORMACIÓN: INSPIRACIÓN, LIBERACIÓN -->
+    <break time="400ms"/>
+    <prosody rate="0.93" pitch="+1%">Deja de pelearte con cada escena y empieza a concentrarte en lo que realmente importa: <emphasis level="moderate">contar historias</emphasis>.</prosody>
+    
+    <!-- CTA: DIRECTO, CONFIANZA, ACCIÓN -->
+    <break time="500ms"/>
+    <prosody rate="0.98" pitch="-1%"><emphasis level="strong">Conoce FlowForge.</emphasis> Tu producción con IA puede ir mucho más allá.</prosody>
+  </prosody>
+</speak>
