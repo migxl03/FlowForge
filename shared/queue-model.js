@@ -171,6 +171,15 @@ const errorTexts = () => ({
   [PROMPT_MISMATCH]: "El texto en Google Flow no coincidía con el prompt: no se generó.",
   [FRAMES_MODE_FAILED]: "No se pudo poner Google Flow en modo Fotogramas.",
   [FRAME_QUOTA]: "Has alcanzado el límite diario de vídeos animados de la versión personal.",
+  "modelo-no-aplicado": "Google Flow no confirmó el modelo elegido: no se generó.",
+  "x1-no-encontrado": "Google Flow no ofrece la cantidad x1 en este modo: no se generó para no gastar créditos de más.",
+  "x1-no-aplicado": "Google Flow no confirmó la cantidad x1: no se generó para no gastar créditos de más.",
+  "ratio-no-encontrado": "No se encontró la relación de aspecto elegida en los ajustes de Google Flow.",
+  "ratio-no-aplicado": "Google Flow no confirmó la relación de aspecto elegida.",
+  "resolucion-no-aplicada": "Google Flow no confirmó la resolución elegida.",
+  "duracion-no-aplicada": "Google Flow no confirmó la duración elegida.",
+  "submodo-no-aplicado": "No se pudo seleccionar el submodo de vídeo en Google Flow.",
+  "ajustes-no-aplicados": "No se pudieron aplicar los ajustes de generación de Google Flow.",
 }); // función: algunas constantes se declaran más abajo en el archivo
 const tagList = (s) => String(s || "").split(",").filter(Boolean).map((t) => "@" + t);
 export function errorText(error) {
@@ -189,6 +198,14 @@ export function errorText(error) {
   }
   if (base === DURATION_NOT_APPLIED) return `Flow no aceptó la duración del vídeo (${detail}). No se generó para no gastar créditos de más: revisa la duración en Ajustes.`;
   if (base === MODEL_UNAVAILABLE) return `El modelo «${detail}» no está disponible en tu Google Flow: elige otro en Ajustes.`;
+  if (base === MODEL_AMBIGUOUS) return `El modelo «${detail}» coincide con varias opciones del menú de Google Flow: no se eligió ninguna. Selecciona un modelo distinto en Ajustes.`;
+  if (base === MODEL_PICKER_HIDDEN) return "El selector de modelo de Google Flow está oculto (a menudo porque el modo agente está activo). Cierra el panel de agente, apaga «Flow agent»/«Agente» y pulsa Iniciar.";
+  if (base === DIRECT_COMMAND_FAILED) return "No se pudo activar el comando directo de Google Flow (/image, /video o /animate). Recarga Flow (F5), comprueba que la caja de prompt esté visible y pulsa Iniciar. No se generó nada.";
+  if (base === COMPOSER_UI_UNKNOWN) return "La caja de prompt de Google Flow no muestra un compositor reconocible. Recarga Flow (F5), cierra el panel de agente y apaga «Flow agent»/«Agente»; si sigue igual, revisa la instalación. No se generó nada.";
+  if (base === SETTINGS_NOT_CLOSED) return "El panel de ajustes de Google Flow no se cerró tras aplicar la configuración. Recarga Flow (F5) y pulsa Iniciar. No se generó nada.";
+  if (base === "modelo-no-aplicado") return errorTexts()["modelo-no-aplicado"];
+  if (base === "ratio-no-encontrado") return `No se encontró la relación de aspecto${detail ? " " + detail : " elegida"} en los ajustes de Google Flow.`;
+  if (base === "modelo-menu-no-abre") return `No se abrió el menú de modelos de Google Flow (${detail || "sin detalle"}). No se generó nada.`;
   if (base === "clic-generar-fallo" && detail === "sin-efecto") return "Flow no recibió el prompt (el clic en «Generar» no entró). Se vuelve a intentar.";
   if (base === "clic-generar-fallo") return `No se pudo pulsar «Generar» en Google Flow (${detail}).`;
   return errorTexts()[e] || e;
@@ -257,6 +274,17 @@ export const REF_UPLOAD_FAILED = "ref-subida-fallo";
 export const REF_MENTION_FAILED = "ref-mencion-fallo";
 export const REF_QUOTA = "ref-cupo-agotado";
 export const AGENT_MODE_ON = "modo-agente-activo";
+// 0.8.26: compositor agent-centric (Flow 2026-12-15) y panel de ajustes migrado.
+// El comando directo no se pudo montar/verificar (chip + botón de ajustes visible): no se pulsa Generar.
+export const DIRECT_COMMAND_FAILED = "comando-directo-fallo";
+// La página no muestra un compositor conocido (ni clásico, ni comandos directos, ni agente recuperable).
+export const COMPOSER_UI_UNKNOWN = "interfaz-flow-desconocida";
+// El modelo pedido casó con más de una entrada del menú de Flow: no se adivina la tarifa.
+export const MODEL_AMBIGUOUS = "modelo-ambiguo";
+// El selector de modelo existe pero está oculto (forma típica del modo agente): nunca se lee su texto.
+export const MODEL_PICKER_HIDDEN = "modelo-campo-oculto";
+// Quedaron overlays de ajustes/menú visibles tras los 2 Escape: no se escribe ni se genera.
+export const SETTINGS_NOT_CLOSED = "ajustes-no-cerrados";
 // Menú de ajustes sin selector Imagen/Vídeo, botón de ajustes vacío y SIN botón «Agente»: no es el
 // modo Agente sino una versión de Flow que aún no conocemos (telemetría 16-26 oct). Se para igual
 // (no se sabe el modo, no se gastan créditos) pero sin mandar a apagar un Agente que no existe.
@@ -298,7 +326,24 @@ const BATCH_PAUSE_MESSAGES = {
   [NOT_IN_PROJECT]:
     "Abre un proyecto en Google Flow (entra en uno o crea uno nuevo) y pulsa Iniciar. No se ha perdido nada.",
   [AGENT_MODE_ON]:
-    "Apaga el botón «Agente» de Google Flow (junto a la caja donde escribes) y pulsa Iniciar. No se ha perdido nada.",
+    "Cierra el panel de agente de Google Flow (si está abierto) y apaga el interruptor «Flow agent»/«Agente» " +
+    "(junto a la caja donde escribes) y pulsa Iniciar. No se ha perdido nada.",
+  [DIRECT_COMMAND_FAILED]:
+    "No se pudo activar el comando directo (/image, /video o /animate) del compositor nuevo de Google Flow. " +
+    "Recarga Flow (F5), comprueba que la caja de prompt esté visible sin ventanas encima y pulsa Iniciar. " +
+    "No se ha pulsado Generar ni se ha perdido nada.",
+  [COMPOSER_UI_UNKNOWN]:
+    "Google Flow muestra una caja de prompt que no reconocemos. Recarga Flow (F5), cierra el panel de agente y " +
+    "apaga «Flow agent»/«Agente»; si vuelve a salir, revisa la instalación. No se ha pulsado Generar ni se ha perdido nada.",
+  [MODEL_AMBIGUOUS]:
+    "El modelo elegido coincide con varias entradas del menú de Google Flow y no se adivinó cuál se cobraría. " +
+    "Elige otro modelo en Ajustes de FlowForge (o actualiza la lista) y pulsa Iniciar. No se ha perdido nada.",
+  [MODEL_PICKER_HIDDEN]:
+    "El selector de modelo de Google Flow está oculto. Cierra el panel de agente y apaga «Flow agent»/«Agente»; " +
+    "si sigue oculto, recarga Flow (F5) y pulsa Iniciar. No se ha perdido nada.",
+  [SETTINGS_NOT_CLOSED]:
+    "El panel de ajustes de Google Flow no se cerró después de configurarlo. Recarga Flow (F5) y pulsa Iniciar. " +
+    "No se ha pulsado Generar ni se ha perdido nada.",
   [FLOW_MENU_UNKNOWN]:
     "Tu Google Flow muestra un menú de ajustes distinto y no podemos elegir Imagen/Vídeo. Recarga Flow (F5) y " +
     "pulsa Iniciar; si vuelve a salir este aviso, revisa la instalación y vuelve a intentarlo. No se ha perdido nada.",
@@ -318,7 +363,10 @@ export function batchPauseMessage(error) {
   const e = String(error ?? "");
   // El clic falló porque OTRA extensión está metida en la página: reintentar no sirve.
   if (e.startsWith("clic-generar-fallo:") && /different extension/i.test(e)) return debuggerFailureMessage(e);
-  return BATCH_PAUSE_MESSAGES[e] || null;
+  if (BATCH_PAUSE_MESSAGES[e]) return BATCH_PAUSE_MESSAGES[e];
+  // 0.8.26: errores con detalle tras «:» (p. ej. comando-directo-fallo:motion_blur) pausan igual.
+  const base = e.split(":")[0];
+  return BATCH_PAUSE_MESSAGES[base] || null;
 }
 
 // Mensaje del panel si no se puede adjuntar chrome.debugger (clic automático). Chrome lo

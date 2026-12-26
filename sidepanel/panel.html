@@ -355,29 +355,29 @@
         <span class="wn-brand"><img src="../icons/icon48.png" alt="" /><span>FlowForge</span></span>
         <span class="wn-pill"><i></i>v <span class="wn-ver"></span></span>
       </header>
-      <h1 id="wnTitle" class="wn-title">FlowForge <span class="wn-ver-title"></span><br />con el nuevo Omni 1.2 de Google.</h1>
-      <p class="wn-sub">Google añadió a Flow su nuevo modelo de vídeo Omni 1.2 Flash. Ya puedes elegirlo en la extensión, en lotes y en Historia.</p>
+      <h1 id="wnTitle" class="wn-title">FlowForge <span class="wn-ver-title"></span><br />listo para el nuevo Flow de diciembre.</h1>
+      <p class="wn-sub">Google rediseñó el compositor de Flow: ahora usa comandos directos y modo agente. Esta versión se adapta para que tus lotes sigan funcionando.</p>
 
       <article class="wn-card">
         <span class="wn-num">01</span>
-        <span class="wn-ico"><svg class="i"><use href="#i-video"/></svg></span>
-        <div><h2>Nuevo: Omni 1.2 Flash.</h2><p>Elígelo en Ajustes → Vídeo. Sus vídeos duran de 3 a 15 segundos: tú eliges los segundos y la extensión los pone en Flow. Los de más de 10 s gastan más créditos (15 s = 20 créditos). Omni 1.1 sigue siendo el modelo por defecto.</p></div>
+        <span class="wn-ico"><svg class="i"><use href="#i-image"/></svg></span>
+        <div><h2>Nuevo compositor agent-centric.</h2><p>FlowForge escribe «/» con una tecla de confianza y elige /image, /video o /animate. Monta el chip del comando, verifica que el botón de ajustes está visible y solo entonces configura y genera. Si el chip no aparece, se detiene con un error claro y no gasta créditos.</p></div>
       </article>
 
       <article class="wn-card">
         <span class="wn-num">02</span>
-        <span class="wn-ico"><svg class="i"><use href="#i-image"/></svg></span>
-        <div><h2>Las referencias @ vuelven a funcionar.</h2><p>Google cambió el selector de imágenes de Flow y las escenas con @personaje fallaban con «Flow no generó la foto». Ya se adjuntan bien otra vez.</p></div>
+        <span class="wn-ico"><svg class="i"><use href="#i-gear"/></svg></span>
+        <div><h2>Modo agente: se cierra y se apaga solo.</h2><p>Si Flow abre el panel de agente o enciende «Agente»/«Flow agent», la extensión lo cierra una sola vez y apaga el interruptor. Si no puede confirmarlo, el lote se detiene con «Modo agente activo»: nunca genera en modo agente.</p></div>
       </article>
       <article class="wn-card">
         <span class="wn-num">03</span>
         <span class="wn-ico"><svg class="i"><use href="#i-video"/></svg></span>
-        <div><h2>Vídeos que sí se descargan.</h2><p>En proyectos con muchas imágenes o en pantallas de laptop, el vídeo se generaba pero no se descargaba. Ahora se detecta y se guarda solo, en laptop y en pantalla grande.</p></div>
+        <div><h2>Ajustes migrados, subidas y fotogramas.</h2><p>Funciona el panel de ajustes nuevo (menú de modelo, desplegable de aspecto, resolución, cantidad y barra de duración de 3 a 15 s). Las referencias se suben desde el popover «+» y /animate enlaza sus ranuras Iniciar y Fin.</p></div>
       </article>
 
-      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-check"/></svg></span><p><b>Arreglado:</b> si Google bloquea la descarga de un vídeo, la extensión te lo dice claro (antes decía que se había guardado). Y el vídeo ya no se pide dos veces.</p></div>
-      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-gear"/></svg></span><p><b>Nuevo:</b> si Google rechaza varios prompts en un día, verás un aviso amarillo (3) o naranja (5, y el lote se pausa). Muchos rechazos hacen que Google frene tu cuenta: cambia el texto antes de repetir.</p></div>
-      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-sparkles"/></svg></span><p><b>Consejo:</b> en laptop verás que Flow abre el vídeo un momento y vuelve a la cuadrícula: es la extensión cogiendo el enlace. No toques la pestaña mientras tanto.</p></div>
+      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-check"/></svg></span><p><b>Arreglado:</b> si Flow no aplica el modo, el aspecto, el modelo, la duración o la cantidad pedidos, o deja un panel abierto, la extensión te lo dice y no pulsa Generar. El panel clásico sigue funcionando.</p></div>
+      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-gear"/></svg></span><p><b>Nuevo:</b> el botón «Diagnóstico» muestra el compositor detectado, si hay modo agente, panel de ajustes, chip directo y overlays bloqueantes.</p></div>
+      <div class="wn-line"><span class="wn-mini"><svg class="i"><use href="#i-sparkles"/></svg></span><p><b>Consejo:</b> tras actualizar, recarga la pestaña de Flow con F5. Si sale «Interfaz de Flow desconocida», pulsa «Diagnóstico» y revisa que estás dentro de un proyecto con la caja de prompt visible.</p></div>
     </div>
     <div class="wn-actions">
       <button id="whatsNewStart" class="wn-btn" type="button">Empezar <svg class="i"><use href="#i-chevron"/></svg></button>

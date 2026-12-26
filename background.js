@@ -439,6 +439,31 @@ async function trustedText(tabId, text) {
   });
 }
 
+// 0.8.26: teclas de confianza para el compositor agent-centric. Allowlist cerrada: «/» abre
+// flow-direct-command-menu y «Escape» cierra el menú/panel de ajustes. Nada más se acepta.
+const TRUSTED_KEY_DEFS = {
+  "/": {
+    down: {
+      type: "keyDown", key: "/", code: "Slash", text: "/", unmodifiedText: "/",
+      windowsVirtualKeyCode: 191, nativeVirtualKeyCode: 191,
+    },
+    up: { type: "keyUp", key: "/", code: "Slash", windowsVirtualKeyCode: 191, nativeVirtualKeyCode: 191 },
+  },
+  Escape: {
+    down: { type: "rawKeyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 },
+    up: { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 },
+  },
+};
+async function trustedKey(tabId, key) {
+  const def = TRUSTED_KEY_DEFS[key];
+  if (!def) throw new Error("tecla-no-permitida");
+  await ensureDebugger(tabId);
+  const send = (method, params) => chrome.debugger.sendCommand({ tabId }, method, params);
+  await send("Input.dispatchKeyEvent", def.down);
+  await new Promise((r) => setTimeout(r, 50));
+  await send("Input.dispatchKeyEvent", def.up);
+}
+
 // 0.6.2: Flow 20261030 sirve el vídeo como /asb/ → googlevideo.com y la página no puede leerlo (CORS).
 // El depurador (ya en uso para los clics) lo carga como la propia página, sin pedir permisos nuevos.
 // Devuelve una data: URL (vídeos de pocos MB).
@@ -598,7 +623,7 @@ const STORY_ACTIVE_ERROR = "Hay una historia en marcha: termínala o pulsa «Det
 // --- Mensajes desde la UI ----------------------------------------------------
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // Clic de confianza pedido por el content script (viene de la pestaña de Flow).
-  if (msg.type === MSG.TRUSTED_CLICK || msg.type === MSG.TRUSTED_HOVER || msg.type === MSG.TRUSTED_TEXT) {
+  if (msg.type === MSG.TRUSTED_CLICK || msg.type === MSG.TRUSTED_HOVER || msg.type === MSG.TRUSTED_TEXT || msg.type === MSG.TRUSTED_KEY) {
     // Seguridad: chrome.debugger es muy potente; solo se obedece a una pestaña de Flow.
     if (!sender.tab || !isFlowTabUrl(sender.tab.url)) {
       sendResponse({ ok: false, error: "origen-no-permitido" });
@@ -608,6 +633,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       try {
         if (msg.type === MSG.TRUSTED_CLICK) await trustedClick(sender.tab.id, msg.x, msg.y);
         else if (msg.type === MSG.TRUSTED_TEXT) await trustedText(sender.tab.id, msg.text);
+        else if (msg.type === MSG.TRUSTED_KEY) await trustedKey(sender.tab.id, msg.key);
         else await trustedHover(sender.tab.id, msg.x, msg.y);
         sendResponse({ ok: true });
       } catch (e) {

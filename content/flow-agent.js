@@ -2,19 +2,32 @@
 // Recibe MSG.GENERATE del background y responde con el resultado.
 // Basado en el mapeo real de flow.google.com (ver docs/.../flow-dom-map.md).
 
-import { SELECTORS, MODE_ICONS } from "./selectors.js";
+import { SELECTORS } from "./selectors.js";
 import { MSG } from "../shared/messages.js";
 import {
-  ratioMatches, modelMatches, settingsLabelMatches, tileOutcome, newErrorTileAppeared, clickTookEffect, toggleLabel, videoControlsFor,
+  tileOutcome, newErrorTileAppeared, clickTookEffect, toggleLabel, directCommandFor,
   isNewMediaUrl, mediaIdFromUrl, escapeRe, showsUnusualActivity, hasNewUnusualWarning, isUnusualActivityText,
-  isAllowedMediaUrl, isAgentChipOn, pickAgentChip, pickAgentPanelClose, looksLikeAgentMode, modeShownInLabel, newTileImageForPrompt, newestNewTileIndex, tileMediaId, imageSrcForId, newestResultTile, domResultAllowed, pickDuration, isLowPriorityModel, needsLowPriorityText, directVideoUrl, finishedTileSrc, asbFullSizeUrl, pointInViewport, pickRenderedCandidate, finishedVideoThumb, prependedVideoTile, videoTileSrc, videoUrlPlan, finalVideoUrl, minWaitSec,
-  usesDurationSlider, coerceDuration, sliderValueFor, labelShowsDuration,
+  isAllowedMediaUrl, isAgentChipOn, newTileImageForPrompt, newestNewTileIndex, tileMediaId, imageSrcForId,
+  newestResultTile, domResultAllowed, isLowPriorityModel, needsLowPriorityText, directVideoUrl, finishedTileSrc,
+  asbFullSizeUrl, pointInViewport, pickRenderedCandidate, finishedVideoThumb, prependedVideoTile, videoTileSrc,
+  videoUrlPlan, finalVideoUrl, minWaitSec, usesDurationSlider, coerceDuration, labelShowsDuration,
+  classifyComposer,
 } from "../shared/flow-options.js";
-import { REJECTED_BY_FLOW, VIDEO_NOT_DOWNLOADED, IMAGE_NOT_DOWNLOADED, MODEL_UNAVAILABLE, UNUSUAL_ACTIVITY, NOT_IN_PROJECT, AGENT_MODE_ON, NEEDS_LOWER_PRIORITY, modeMissingError, GENERATE_OFFSCREEN, STOPPED, FRAMES_MODE_FAILED, DURATION_NOT_APPLIED, generationErrorCode } from "../shared/queue-model.js";
+import {
+  REJECTED_BY_FLOW, VIDEO_NOT_DOWNLOADED, IMAGE_NOT_DOWNLOADED, UNUSUAL_ACTIVITY, NOT_IN_PROJECT,
+  AGENT_MODE_ON, NEEDS_LOWER_PRIORITY, GENERATE_OFFSCREEN, STOPPED, DURATION_NOT_APPLIED,
+  COMPOSER_UI_UNKNOWN, DIRECT_COMMAND_FAILED, generationErrorCode,
+} from "../shared/queue-model.js";
 import { TIMING_DEFAULTS } from "../shared/default-config.js";
 import { ensureAssets, writePromptWithRefs, failIfRightsNotice } from "./flow-refs.js";
 import { prepareFrame } from "./flow-frames.js";
 import { storyMedia } from "./flow-story.js";
+import { createFlowControls } from "./flow-controls.js";
+import { createSettingsEngine } from "./flow-settings.js";
+import {
+  isVisible, visibleAll, iconTexts, activeDirectCommandLigature, composerSignals, composerKindNow,
+  isDirectSurfaceNow, findSettingsSurface, blockingOverlays,
+} from "./flow-dom.js";
 // Anti-detection: comportamiento humano para interacciones DOM (v2.0 - mejorado)
 import { 
   humanDelay, humanThinkingDelay, generateBezierPath, addJitter, HUMAN_DEFAULTS,
@@ -148,6 +161,19 @@ function applyConfig(cfg) {
 }
 const markerRe = () => new RegExp(escapeRe(LIVE.imageModelMarker), "i");
 
+// 0.8.26: controles del compositor (agente/comando directo/overlay) y motores de ajustes
+// (panel migrado, panel clásico). Los motores llaman a prepareDirectFor antes de abrir ajustes.
+const flowControls = createFlowControls({ $, $$, waitFor, humanClickElement, humanClickOverlay, humanSleep });
+const {
+  findAgentChip, agentChipState, closeAgentPanel, ensureAgentModeOff, settleComposerAfterRecovery,
+  prepareDirectFor, openSettingsPane, closeSettingsStrict, closeSettingsBestEffort,
+} = flowControls;
+const { ensureGenerationSettings, ensureVideoSettings } = createSettingsEngine({
+  controls: flowControls,
+  deps: { $, waitFor, humanClickOverlay, humanSleep, uiSnapshot, LIVE },
+});
+const settingsLabelText = () => $(SELECTORS.settingsButton)?.innerText || "";
+
 // Pide al background un clic REAL (de confianza) en unas coordenadas del viewport.
 function requestTrustedClick(x, y) {
   return new Promise((resolve) => {
@@ -204,14 +230,6 @@ async function insertPrompt(pm, text) {
   await humanThink(80, 2);
 }
 
-// --- Asegurar ajustes de generación (modo Imagen + formato + modelo) ---------
-// Se abre el overlay de ajustes y se fija: modo Imagen, la relación de aspecto y
-// el modelo pedidos. Solo se hace clic en lo que NO esté ya seleccionado (evita
-// parpadeo). Si la etiqueta del botón de ajustes ya refleja imagen+ratio+modelo,
-// no se abre el overlay. (Antes había una caché de la última firma aplicada: si el
-// usuario pasaba a Vídeo a mano entre lotes, se saltaba los ajustes y generaba vídeo.)
-// Cierra el overlay de ajustes. Flow a veces no pone .cdk-overlay-backdrop
-// (visto 2026-09-28); entonces se cierra re-pulsando el botón de ajustes.
 // Foto del estado de la interfaz para la telemetría cuando algo falla (la limpia sanitizeDiag
 // en el background: solo iconos/etiquetas de los controles de Flow, nunca el prompt).
 function uiSnapshot(paso) {
@@ -257,244 +275,6 @@ function nearPromptControls() {
     }));
 }
 const failWith = (code, paso) => Object.assign(new Error(code), { diag: uiSnapshot(paso) });
-
-async function closeOverlay() {
-  const backdrop = $(SELECTORS.overlayBackdrop);
-  if (backdrop) await humanClickElement(backdrop);
-  else if ($$(SELECTORS.overlayToggleButtons).length) await humanClickElement($(SELECTORS.settingsButton));
-  await humanSleep(250, 0.3);
-}
-
-async function ensureGenerationSettings({ aspectRatio, model } = {}) {
-  const settings = $(SELECTORS.settingsButton);
-  if (!settings) return { ok: false, error: "no-settings-button", diag: uiSnapshot("sin-boton-ajustes") };
-  if (settingsLabelMatches(settings.innerText, { aspectRatio, model }, LIVE.imageModelMarker)) return { ok: true, cached: true };
-
-  await humanClickElement(settings);
-  // Esperar a que el overlay renderice DE VERDAD (la 1ª apertura puede tardar
-  // >400ms). Solo esperamos los toggles: el desplegable "Nano Banana" NO existe
-  // en modo Vídeo (allí es "Omni …"), así que se espera en el paso 3, ya en Imagen.
-  const ready = await waitFor(() => ($$(SELECTORS.overlayToggleButtons).length > 0 ? true : null), LIVE.timings.overlayReadyMs)
-    .catch(() => null);
-  if (!ready) {
-    const diag = uiSnapshot("overlay");
-    await closeOverlay();
-    return { ok: false, error: "overlay-no-abrio", diag };
-  }
-
-  const notes = [];
-
-  // 1) Modo Imagen (obligatorio: si no se consigue, NO se genera)
-  const findImgToggle = () =>
-    $$(SELECTORS.overlayToggleButtons).find((b) => b.querySelector("mat-icon")?.textContent.trim() === MODE_ICONS.image);
-  const imgToggle = findImgToggle();
-  if (imgToggle && imgToggle.getAttribute("aria-checked") !== "true") {
-    await humanClickOverlay(imgToggle);
-    // Desde 2026-10-20 Flow CIERRA el menú al pasar de Vídeo a Imagen (el modo sí cambia). Si se
-    // cerró, se vuelve a abrir para comprobar el modo y seguir con formato/modelo/x1.
-    const closedOrChecked = () =>
-      !$$(SELECTORS.overlayToggleButtons).length || findImgToggle()?.getAttribute("aria-checked") === "true";
-    await waitFor(() => (closedOrChecked() ? true : null), 3000, 150).catch(() => null);
-    if (!$$(SELECTORS.overlayToggleButtons).length) {
-      await humanSleep(300, 0.3);
-      await humanClickElement(settings);
-      await waitFor(() => (findImgToggle() ? true : null), LIVE.timings.overlayReadyMs).catch(() => null);
-    }
-  }
-  // Flow sin selector de modo en el menú pero ya en Imagen (lo dice su etiqueta): se sigue.
-  const modeByLabel = !findImgToggle() && modeShownInLabel(settings.innerText, { video: false, marker: LIVE.imageModelMarker });
-  // modo-sin-selector no es error real: Flow a veces no muestra el toggle pero ya está en modo Imagen
-  // if (modeByLabel) notes.push("modo-sin-selector"); // Silencioso: no es error
-  if (!modeByLabel && findImgToggle()?.getAttribute("aria-checked") !== "true") {
-    // Sin toggle de modo y botón de ajustes vacío: modo Agente si su botón existe; si no, un menú de
-    // Flow que no conocemos (no mandar a apagar un Agente que no hay). Se pausa el lote con aviso.
-    const agent = looksLikeAgentMode({ hasModeToggle: !!findImgToggle(), settingsLabel: settings.innerText });
-    const diag = uiSnapshot(agent ? "agente-sin-boton" : imgToggle ? "toggle-sin-marcar" : "toggle-no-encontrado");
-    await closeOverlay();
-    return { ok: false, error: modeMissingError({ looksAgent: agent, chipFound: !!findAgentChip() }) || "modo-imagen-no-aplicado", diag };
-  }
-
-  // 2) Relación de aspecto (16:9, 4:3, 1:1, 3:4, 9:16)
-  if (aspectRatio) {
-    const rBtn = $$(SELECTORS.overlayToggleButtons).find((b) => ratioMatches(b.innerText, aspectRatio));
-    if (!rBtn) notes.push("ratio-no-encontrado:" + aspectRatio);
-    else if (rBtn.getAttribute("aria-checked") !== "true") {
-      await humanClickOverlay(rBtn);
-      await humanSleep(250, 0.3);
-    }
-  }
-
-  // 3) Modelo (menú desplegable: Nano Banana 2 Lite / 2 / Pro)
-  if (model) {
-    // Re-esperar el trigger: si antes se cambió el ratio, el overlay se re-renderiza
-    // y el botón de modelo puede recrearse.
-    const trigger = await waitFor(
-      () => $$(SELECTORS.overlayMenuTriggers).find((e) => markerRe().test(e.innerText || "")) || null,
-      3000
-    ).catch(() => null);
-    if (!trigger) notes.push("modelo-trigger-no-encontrado");
-    else if (!modelMatches(trigger.innerText, model)) {
-      await humanClickOverlay(trigger);
-      // Esperar a que el menú de modelos aparezca.
-      const item = await waitFor(
-        () => $$(SELECTORS.overlayMenuItems).find((m) => modelMatches(m.innerText, model)) || null,
-        3000
-      ).catch(() => null);
-      if (item) {
-        await humanClickOverlay(item);
-        await humanSleep(300, 0.3);
-      } else {
-        notes.push("modelo-no-disponible:" + model);
-        await humanClickElement($(SELECTORS.overlayBackdrop));
-        await humanSleep(150, 0.3);
-      }
-    }
-  }
-
-  // 4) Una imagen por prompt: x2/x4 gasta el doble, llega antes al límite de Flow y la
-  // extensión solo descarga una.
-  const x1 = $$(SELECTORS.overlayToggleButtons).find((b) => {
-    const label = toggleLabel(b.innerText).toLowerCase();
-    return label === "x1" || label === "x 1" || label === "1" || label.includes("imagen única") || label.includes("1 imagen");
-  });
-  if (!x1) {
-    // x1-no-encontrado: Flow a veces no muestra el toggle x1/x2/x4; no es error crítico
-    // notes.push("x1-no-encontrado"); // Silencioso: no es error
-  } else if (x1.getAttribute("aria-checked") !== "true") {
-    await humanClickOverlay(x1);
-    await humanSleep(250, 0.3);
-  }
-
-  await closeOverlay();
-
-  if (notes?.length) console.warn("[FlowForge] ajustes:", notes.join(", "));
-  return { ok: !notes?.length, notes: notes || [] };
-}
-
-// 0.6.5: pone la barra de duración de Omni 1.2 en `label` ("7 s") y espera a que el botón de ajustes lo muestre.
-// Angular escucha los eventos input/change del <input> de la barra (visto en vivo 2026-11-06; no hace falta clic real).
-const settingsLabelText = () => $(SELECTORS.settingsButton)?.innerText || "";
-async function setDurationSlider(label) {
-  const v = sliderValueFor(label);
-  if (v == null) return false;
-  // Tras cambiar a Omni 1.2 el menú se re-renderiza: la barra puede tardar más de los 400 ms de espera.
-  const input = await waitFor(() => $(SELECTORS.durationSlider), 3000, 150).catch(() => null);
-  if (!input) return false;
-  if (input.value !== String(v)) {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, String(v));
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  return !!(await waitFor(() => labelShowsDuration(settingsLabelText(), label), 2000, 150).catch(() => false));
-}
-
-// --- Asegurar ajustes de VÍDEO (modo Vídeo + Ingredientes + formato + modelo [+ res/dur] + x1) ---
-// La etiqueta de vídeo ("Video · 720p · 8 s") no incluye el modelo, así que no hay
-// atajo: se abre el overlay y se aplica todo en cada generación.
-async function ensureVideoSettings({ aspectRatio, model, resolution, duration, subMode = "ingredients" } = {}) {
-  const settings = $(SELECTORS.settingsButton);
-  if (!settings) return { ok: false, error: "no-settings-button", diag: uiSnapshot("sin-boton-ajustes") };
-  await humanClickElement(settings);
-  const ready = await waitFor(() => ($$(SELECTORS.overlayToggleButtons).length > 0 ? true : null), LIVE.timings.overlayReadyMs)
-    .catch(() => null);
-  if (!ready) {
-    const diag = uiSnapshot("overlay");
-    await closeOverlay();
-    return { ok: false, error: "overlay-no-abrio", diag };
-  }
-
-  const toggles = () => $$(SELECTORS.overlayToggleButtons);
-  const byIcon = (icon) => toggles().find((b) => b.querySelector("mat-icon")?.textContent.trim() === icon);
-  const byLabel = (label) => toggles().find((b) => toggleLabel(b.innerText) === label);
-  // Activa un toggle si no lo está y confirma aria-checked. Devuelve si quedó activo.
-  const ensureOn = async (find) => {
-    const b = find();
-    if (!b) return false;
-    if (b.getAttribute("aria-checked") !== "true") {
-      await humanClickOverlay(b);
-      await waitFor(() => find()?.getAttribute("aria-checked") === "true", 3000, 150).catch(() => null);
-    }
-    return find()?.getAttribute("aria-checked") === "true";
-  };
-  const notes = [];
-
-  // 1) Modo Vídeo (obligatorio: si no se consigue, NO se genera). Flow sin selector de modo en el
-  //    menú pero ya en Vídeo (lo dice su etiqueta): se sigue.
-  const modeByLabel = !byIcon(MODE_ICONS.video) && modeShownInLabel(settings.innerText, { video: true, marker: LIVE.imageModelMarker });
-  if (modeByLabel) notes.push("modo-sin-selector");
-  if (!modeByLabel && !(await ensureOn(() => byIcon(MODE_ICONS.video)))) {
-    const agent = looksLikeAgentMode({ hasModeToggle: !!byIcon(MODE_ICONS.video), settingsLabel: settings.innerText });
-    const diag = uiSnapshot(agent ? "agente-sin-boton" : byIcon(MODE_ICONS.video) ? "toggle-sin-marcar" : "toggle-no-encontrado");
-    await closeOverlay();
-    return { ok: false, error: modeMissingError({ looksAgent: agent, chipFound: !!findAgentChip() }) || "modo-video-no-aplicado", diag };
-  }
-  // 2) Sub-modo: Ingredientes = texto → vídeo; Fotogramas = imagen como primer fotograma (Foto→Vídeo, 004).
-  //    En Fotogramas es obligatorio (sin él la imagen no tendría dónde ir): si no se consigue, NO se genera.
-  if (subMode === "frames") {
-    if (!(await ensureOn(() => byIcon(MODE_ICONS.frames)))) {
-      const diag = uiSnapshot("fotogramas");
-      await closeOverlay();
-      return { ok: false, error: FRAMES_MODE_FAILED, diag };
-    }
-  } else if (!(await ensureOn(() => byIcon(MODE_ICONS.ingredients)))) notes.push("ingredientes-no-aplicado");
-  // 3) Formato (en vídeo solo 16:9 / 9:16)
-  if (aspectRatio && !(await ensureOn(() => toggles().find((b) => ratioMatches(b.innerText, aspectRatio))))) {
-    notes.push("ratio-no-aplicado:" + aspectRatio);
-  }
-  // 4) Modelo (menú; el trigger es el que lleva la flecha arrow_drop_down)
-  if (model) {
-    const trigger = await waitFor(
-      () => $$(SELECTORS.overlayMenuTriggers).find((e) => /arrow_drop_down/.test(e.innerText || "")) || null,
-      3000
-    ).catch(() => null);
-    if (!trigger) notes.push("modelo-trigger-no-encontrado");
-    else if (!modelMatches(trigger.innerText, model)) {
-      await humanClickOverlay(trigger);
-      const item = await waitFor(
-        () => $$(SELECTORS.overlayMenuItems).find((m) => modelMatches(m.innerText, model)) || null,
-        3000
-      ).catch(() => null);
-      if (item) {
-        await humanClickOverlay(item);
-        await humanSleep(400, 0.3); // el overlay se re-renderiza (aparecen/desaparecen res/dur)
-      } else {
-        // El modelo pedido ya no existe en Flow: NO se genera con otro (sería un vídeo no
-        // pedido y caro). Error permanente; se corrige la configuración local o se elige otro modelo.
-        // 0.6.5: la telemetría dice qué modelo era y qué ofrecía el menú (solo nombres de Flow).
-        const diag = { paso: "modelo", modelo: model, opciones: $$(SELECTORS.overlayMenuItems).map((m) => (m.innerText || "").replace(/\s+/g, " ").trim()) };
-        document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-        await humanSleep(150, 0.3);
-        await closeOverlay();
-        return { ok: false, error: `${MODEL_UNAVAILABLE}:${model}`, diag };
-      }
-    }
-  }
-  // 5) Resolución (solo Omni) y duración (Omni y Lower Priority). 0.6.4: la duración se elige entre las que
-  //    ofrece Flow para ese modelo en esa cuenta (Lower Priority no tiene 10 s → 8 s); si no hay, no se toca.
-  const ctl = videoControlsFor(model, LIVE.videoModelsWithOptions);
-  if (ctl.resolution && resolution && !(await ensureOn(() => byLabel(resolution)))) {
-    notes.push("resolucion-no-aplicada:" + resolution);
-  }
-  if (duration && usesDurationSlider(model)) {
-    // 0.6.5: Omni 1.2 — la duración es una barra (mat-slider). Si no queda en los segundos pedidos NO se
-    // genera (Q4): con otra duración podría costar mucho más (15 s = 20 créditos).
-    const label = coerceDuration(duration, model);
-    if (!(await setDurationSlider(label))) {
-      const diag = uiSnapshot("duracion");
-      await closeOverlay();
-      return { ok: false, error: `${DURATION_NOT_APPLIED}:${label}`, diag };
-    }
-  } else if (ctl.duration && duration) {
-    const durLabel = pickDuration(duration, toggles().map((b) => toggleLabel(b.innerText)).filter((t) => /^\d+ ?s$/.test(t)));
-    if (durLabel && !(await ensureOn(() => byLabel(durLabel)))) notes.push("duracion-no-aplicada:" + durLabel);
-  }
-  // 6) Un vídeo por prompt
-  if (!(await ensureOn(() => byLabel("x1")))) notes.push("x1-no-aplicado");
-
-  await closeOverlay();
-  if (notes?.length) console.warn("[FlowForge] ajustes de vídeo:", notes.join(", "));
-  return { ok: !notes?.length, notes: notes || [] };
-}
 
 // --- Detección de resultado vía red -----------------------------------------
 // La cuadrícula NO se actualiza en vivo de forma fiable. La señal robusta es la
@@ -730,52 +510,14 @@ function quotaVisible() {
   return alerts.some((a) => /(l[íi]mite|limit|sin cr[ée]dito|no credits|quota|agotad)/i.test(a.innerText || ""));
 }
 
-// El modo "Agente" de Flow cambia los controles del prompt: se apaga antes de generar.
-// Devuelve false si estaba encendido y no se pudo apagar.
-// El botón se busca por su clase conocida y, si Flow la cambió, por su texto exacto
-// ("Agente"/"Agent"); su estado, por aria-pressed/checked/selected o la clase (pickAgentChip,
-// isAgentChipOn). Si el clic normal no lo apaga, se hace un clic real (trusted).
-function findAgentChip() {
-  const els = [...new Set([
-    ...$$(SELECTORS.agentModeChip),
-    ...$$("button, [role='button'], [role='switch'], [role='checkbox'], mat-chip-option, mat-chip"),
-  ])].filter((el) => (el.innerText || "").trim().length <= 20);
-  return pickAgentChip(els.map((el) => ({ key: el, text: el.innerText, cls: String(el.className) })))?.key || null;
-}
-function agentChipState(el) {
-  return {
-    pressed: el.getAttribute("aria-pressed"),
-    checked: el.getAttribute("aria-checked"),
-    selected: el.getAttribute("aria-selected"),
-    cls: String(el.className),
-  };
-}
-// Agente ampliado como panel lateral: Flow quita el botón «Agente» de la caja hasta cerrarlo.
-const agentPanelOpen = () => !!$(SELECTORS.agentPanel);
-async function closeAgentPanel() {
-  if (!agentPanelOpen()) return;
-  const btn = pickAgentPanelClose($$(SELECTORS.agentPanelHeaderButtons).map((b) => ({
-    key: b,
-    label: b.getAttribute("aria-label"),
-    icon: b.querySelector("mat-icon")?.textContent ?? b.innerText,
-  })))?.key;
-  if (!btn) return;
-  await humanClickElement(btn);
-  if (await waitFor(() => !agentPanelOpen(), 2000, 150).catch(() => false)) return;
-  const r = btn.isConnected ? btn.getBoundingClientRect() : null;
-  if (r?.width) await requestTrustedClick(r.x + r.width / 2, r.y + r.height / 2);
-  await waitFor(() => !agentPanelOpen(), 2000, 150).catch(() => null);
-}
-async function ensureAgentModeOff() {
-  await closeAgentPanel();
-  const isOn = () => { const c = findAgentChip(); return !!c && isAgentChipOn(agentChipState(c)); };
-  if (!isOn()) return true;
-  await humanClickOverlay(findAgentChip());
-  if (await waitFor(() => !isOn(), 2000, 150).catch(() => false)) return true;
-  const r = findAgentChip()?.getBoundingClientRect();
-  if (r) await requestTrustedClick(r.x + r.width / 2, r.y + r.height / 2);
-  await waitFor(() => !isOn(), 2000, 150).catch(() => null);
-  return !isOn();
+// (0.8.26) El apagado del modo agente/cierre del panel vive en flow-controls.js.
+// ¿La caja está en modo vídeo? En la superficie con comando directo lo dice su chip
+// (/video, /animate); en el resto, la etiqueta del botón de ajustes (sin el marcador de imagen).
+function isVideoLabel() {
+  const lig = activeDirectCommandLigature();
+  if (lig === "videocam" || lig === "motion_blur") return true;
+  if (lig === "image") return false;
+  return !markerRe().test($(SELECTORS.settingsButton)?.innerText || "");
 }
 
 // --- Ciclo de una generación -------------------------------------------------
@@ -786,6 +528,16 @@ export async function generateOnce(prompt, maxTimeSec, opts = {}) {
   if (!$(SELECTORS.promptInput) && !$(SELECTORS.settingsButton)) throw failWith(NOT_IN_PROJECT, "fuera");
   failIfRightsNotice({ failWith }); // aviso de derechos abierto: lo decide el usuario (no cerrarlo)
   if (!(await ensureAgentModeOff())) throw failWith(AGENT_MODE_ON, "agente");
+  // 0.8.26: tras apagar el agente, dejar que el compositor se asiente y clasificarlo. Si sigue
+  // en modo agente/panel o es solo-agente/desconocido, no se toca nada ni se gasta un crédito.
+  const composerKind = await settleComposerAfterRecovery();
+  if (composerKind === "agent_panel" || composerKind === "agent_mode") throw failWith(AGENT_MODE_ON, "agente");
+  if (composerKind === "agent_only" || composerKind === "unknown") throw failWith(COMPOSER_UI_UNKNOWN, "compositor");
+  // Comando directo esperado en el compositor agent-centric (/image, /video o /animate).
+  const expectedLig = directCommandFor(video ? "video" : "image", {
+    subMode: video ? (opts.frame ? "frames" : "ingredients") : undefined,
+  });
+
   // Sin el modo pedido confirmado no se genera (evita gastar créditos en el medio equivocado).
   const applied = video
     ? await ensureVideoSettings({
@@ -798,21 +550,34 @@ export async function generateOnce(prompt, maxTimeSec, opts = {}) {
     : await ensureGenerationSettings({ aspectRatio: opts.aspectRatio, model: opts.model });
   if (!applied.ok) {
     const e = failWith(applied.error || "ajustes-no-aplicados", "ajustes");
-    e.diag = { ...(e.diag || {}), notes: applied.notes || [] };
+    e.diag = { ...(applied.diag || e.diag || {}), notes: applied.notes || [] };
     throw e;
   }
   if (video) await failIfNeedsLowPriority(); // 0.6.4: sin puntos Flow pone un candado (no gastar el tiempo máximo)
-  // La etiqueta del botón de ajustes ("Nano Banana … · x1" / "Video · 720p …") confirma el modo.
-  // Flow puede tardar en refrescarla tras cerrar el menú: se espera hasta 2 s antes de darlo por fallido.
-  const modeOk = () => markerRe().test($(SELECTORS.settingsButton)?.innerText || "") !== video;
-  if (!(await waitFor(modeOk, 2000, 150).catch(() => false))) {
-    throw failWith(video ? "modo-video-no-aplicado" : "modo-imagen-no-aplicado", "etiqueta");
-  }
-  // 0.6.5: con Omni 1.2, comprobación final ya con el menú cerrado: el botón debe mostrar los segundos pedidos.
-  if (video && opts.videoDuration && usesDurationSlider(opts.videoModel)) {
-    const label = coerceDuration(opts.videoDuration, opts.videoModel);
-    if (!(await waitFor(() => labelShowsDuration(settingsLabelText(), label), 2000, 150).catch(() => false))) {
-      throw failWith(`${DURATION_NOT_APPLIED}:${label}`, "etiqueta-duracion");
+  // 0.8.26: verificación final del compositor. Primero el estado del modo agente (nunca se
+  // genera con el agente encendido); después, en la superficie con comando directo, que el chip
+  // siga siendo el pedido y el botón de ajustes esté visible.
+  const postKind = composerKindNow();
+  if (postKind === "agent_panel" || postKind === "agent_mode") throw failWith(AGENT_MODE_ON, "verificacion-agente");
+  if (postKind === "agent_only" || postKind === "unknown") throw failWith(COMPOSER_UI_UNKNOWN, "verificacion-compositor");
+  if (postKind === "direct_command" || isDirectSurfaceNow()) {
+    if (activeDirectCommandLigature() !== expectedLig || !isVisible($(SELECTORS.settingsButton))) {
+      throw failWith(`${DIRECT_COMMAND_FAILED}:${expectedLig}:verificacion`, "verificacion-directo");
+    }
+  } else {
+    // La etiqueta del botón de ajustes ("Nano Banana … · x1" / "Video · 720p …") confirma el modo.
+    // Flow puede tardar en refrescarla tras cerrar el menú: se espera hasta 2 s antes de fallarlo.
+    const modeOk = () => markerRe().test($(SELECTORS.settingsButton)?.innerText || "") !== video;
+    if (!(await waitFor(modeOk, 2000, 150).catch(() => false))) {
+      throw failWith(video ? "modo-video-no-aplicado" : "modo-imagen-no-aplicado", "etiqueta");
+    }
+    // 0.6.5: con Omni 1.2, comprobación final con el menú cerrado. El panel migrado ya confirmó
+    // la duración con su propia lectura de la barra/etiqueta; aquí solo aplica al panel clásico.
+    if (applied.surface !== "migrated" && video && opts.videoDuration && usesDurationSlider(opts.videoModel)) {
+      const label = coerceDuration(opts.videoDuration, opts.videoModel);
+      if (!(await waitFor(() => labelShowsDuration(settingsLabelText(), label), 2000, 150).catch(() => false))) {
+        throw failWith(`${DURATION_NOT_APPLIED}:${label}`, "etiqueta-duracion");
+      }
     }
   }
 
@@ -821,7 +586,7 @@ export async function generateOnce(prompt, maxTimeSec, opts = {}) {
   let frameIds = [];
   if (opts.frame) {
     // Foto→Vídeo (004): imagen en «Iniciar» + prompt, verificados antes de gastar créditos.
-    const deps = { $, $$, sleep, waitFor, failWith, SELECTORS, insertPrompt, isVideoLabel: () => !markerRe().test($(SELECTORS.settingsButton)?.innerText || "") };
+    const deps = { $, $$, sleep, waitFor, failWith, SELECTORS, insertPrompt, isVideoLabel };
     frameIds = await prepareFrame(pm, prompt, opts.frame, deps, opts.endFrame || null);
   } else if (opts.refs?.length) {
     // Referencias (001 imagen, 003 vídeo en modo Ingredientes): subir lo que falte y escribir con
@@ -1134,6 +899,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg.type === MSG.DIAGNOSE) {
     // Diagnóstico del estado del content script y la página
+    const sig = composerSignals();
+    const surf = findSettingsSurface();
     const diag = {
       url: location.href,
       readyState: document.readyState,
@@ -1143,7 +910,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       hasBatchContainer: !!$(SELECTORS.batchContainer),
       hasGridScroller: !!$(SELECTORS.gridScroller),
       agentModeChip: !!$(SELECTORS.agentModeChip),
-      agentPanelOpen: !!$(SELECTORS.agentPanel),
+      agentModeSwitch: !!$(SELECTORS.agentModeSwitch),
+      agentPanelOpen: sig.panelVisible,
+      composer: composerKindNow(),
+      agentCentric: sig.agentCentric,
+      settingsTriggerVisible: sig.triggerVisible,
+      directCommandChip: activeDirectCommandLigature() || (sig.directChip ? "desconocido" : null),
+      settingsPane: surf?.kind || null,
+      blockingOverlays: blockingOverlays().length,
       settingsButtonText: $(SELECTORS.settingsButton)?.innerText || null,
       generateButtonDisabled: $(SELECTORS.generateButton)?.disabled,
       promptInputText: $(SELECTORS.promptInput)?.innerText?.slice(0, 100) || null,
@@ -1184,5 +958,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 injectPageHook();
 console.log("[FlowForge] flow-agent listo (listener registrado)");
 
-// Para pruebas manuales desde la consola de Flow.
-window.__flowAgent = { generateOnce, ensureGenerationSettings, ensureVideoSettings, storyMedia };
+// Para pruebas manuales desde la consola de Flow. Los motores de ajustes autogestionan el
+// comando directo (prepareDirectFor) cuando se llaman directamente en la superficie agent-centric.
+window.__flowAgent = {
+  generateOnce, ensureGenerationSettings, ensureVideoSettings, storyMedia,
+  prepareDirectFor, ensureAgentModeOff, openSettingsPane, closeSettingsStrict,
+  composerKindNow, isDirectSurfaceNow,
+};

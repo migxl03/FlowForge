@@ -35,10 +35,32 @@ export function normalizeModel(text) {
     .trim();
 }
 
-// Se compara línea a línea: Flow puede poner un aviso bajo el nombre («Dejará de estar disponible el 5 dic», 2026-11-08).
-export function modelMatches(itemText, model) {
+// 0.8.26: mismo contrato que el matcher del panel migrado (ModelMenuMatcher):
+// `contains` sin distinguir mayúsculas y `excludes` (por defecto «[Lower Priority]»).
+// «Veo 3.1 - Lite» no debe casar con «Veo 3.1 - Lite [Lower Priority]»; este último se
+// busca por la etiqueta [Lower Priority]. Los avisos de retirada bajo el nombre no estorban.
+export function modelMatcher(model) {
   const wanted = normalizeModel(model);
-  return String(itemText).split("\n").some((line) => normalizeModel(line) === wanted);
+  if (isLowPriorityModel(wanted)) return { contains: LOWER_PRIORITY_TAG, excludes: [] };
+  return { contains: wanted, excludes: [LOWER_PRIORITY_TAG] };
+}
+export function modelMatcherMatches(text, matcher) {
+  const folded = String(text ?? "").toLowerCase();
+  const contains = String(matcher?.contains ?? "").toLowerCase();
+  if (!contains || !folded.includes(contains)) return false;
+  const excludes = matcher?.excludes == null ? [] : (Array.isArray(matcher.excludes) ? matcher.excludes : [matcher.excludes]);
+  return excludes.every((x) => !folded.includes(String(x).toLowerCase()));
+}
+export function modelMatches(itemText, model) {
+  return modelMatcherMatches(itemText, modelMatcher(model));
+}
+// Índices de las entradas del menú que casan con el modelo. El llamador exige
+// exactamente uno: 0 = no disponible; >1 = ambiguo (no se adivina qué tarifa cobra Flow).
+export function modelMenuHits(offered, model) {
+  const matcher = modelMatcher(model);
+  const out = [];
+  (offered || []).forEach((text, index) => { if (modelMatcherMatches(text, matcher)) out.push(index); });
+  return out;
 }
 
 // ¿La etiqueta del botón de ajustes de Flow ya refleja modo IMAGEN con el ratio y el
@@ -47,12 +69,18 @@ export function modelMatches(itemText, model) {
 // (el usuario puede cambiar a vídeo a mano entre lotes).
 // `marker`: texto con que empieza la etiqueta en modo imagen (configuración local; hoy "Nano Banana").
 export function settingsLabelMatches(label, { aspectRatio, model } = {}, marker = "Nano Banana") {
-  const lines = String(label).split("\n").map((s) => s.trim()).filter(Boolean);
+  const raw = String(label ?? "");
+  const lines = raw.split("\n").map((s) => s.trim()).filter(Boolean);
   const first = normalizeModel(lines[0] || "");
   if (!new RegExp("^" + escapeRe(marker), "i").test(first)) return false; // no es modo imagen
   if (model && first !== normalizeModel(model)) return false;
-  if (aspectRatio && !lines.includes("crop_" + aspectRatio.replace(":", "_"))) return false;
-  if (!lines.includes("x1")) return false; // x2/x4 gasta el doble y solo se descarga una imagen
+  if (aspectRatio) {
+    const lig = "crop_" + aspectRatio.replace(":", "_");
+    // 0.8.26: el panel migrado puede mostrar solo el token («9:16») y no la ligadura.
+    if (!lines.includes(lig) && !aspectTokenMatches(raw, aspectRatio)) return false;
+  }
+  const x1 = countOptionInfo(lines, 1);
+  if (!x1.hasOptions || x1.hits.length !== 1) return false; // x2/x4 gasta el doble y solo se descarga una imagen
   return true;
 }
 
@@ -113,6 +141,7 @@ export const VIDEO_RATIOS = ["16:9", "9:16"];
 export const OMNI_MODEL = "Omni 1.1 Flash";
 // 0.6.4: «Lower Priority» = Veo 3.1 Lite gratis (0 puntos) en la cola lenta de Google. Solo sale en algunas
 // cuentas (diagnóstico de un cliente 2026-11-03); si no está, el aviso de «modelo no disponible» lo explica.
+export const LOWER_PRIORITY_TAG = "[Lower Priority]";
 export const LOW_PRIORITY_MODEL = "Veo 3.1 - Lite [Lower Priority]";
 // 0.6.5: Omni 1.2 Flash (Flow 2026-11-06). La duración NO son botones sino una barra (mat-slider 0–12 = 3–15 s).
 export const OMNI_12_MODEL = "Omni 1.2 Flash";
@@ -148,8 +177,122 @@ export function durationOptionText(label, model) {
   return usesDurationSlider(model) && secondsOf(label) > 10 ? `${label} (más créditos)` : label;
 }
 export function sliderValueFor(label, { min = 0, max = SLIDER_MAX_VALUE, baseSeconds = SLIDER_BASE_SECONDS } = {}) {
-  const v = secondsOf(label) - baseSeconds;
-  return Number.isInteger(v) && v >= min && v <= max ? v : null;
+  const plan = durationSliderPlan(label, { min, max, step: 1, baseSeconds });
+  return plan.ok ? plan.index : null;
+}
+
+// --- 0.8.26: compositor agent-centric con comandos directos (/image, /video, /animate) ---
+export const DIRECT_COMMAND_LIGATURES = ["image", "videocam", "motion_blur"];
+export function directCommandFor(mode, { subMode } = {}) {
+  if (mode === "image") return "image";
+  return [ "frames", "animate", "motion_blur" ].includes(subMode) ? "motion_blur" : "videocam";
+}
+// Superficie con comandos directos: ya hay chip montado, o es el compositor agent-centric
+// (caja + engranaje settings_2), con el botón de ajustes en el DOM y SIN switch de agente.
+export function isDirectSurface({ directChip = false, agentCentric = false, gear = false, triggerAttached = false, togglePresent = false } = {}) {
+  if (directChip) return true;
+  return !!(agentCentric && gear && triggerAttached && !togglePresent);
+}
+// Mismas reglas de clasificación que la sonda del compositor (orden importante):
+// panel visible -> agent_panel; switch pulsado -> agent_mode; trigger adjunto sin toggle y con
+// ancla de comando directo -> direct_command; trigger visible -> classic; agente-only -> agent_only.
+export function classifyComposer({
+  panelVisible = false, togglePressed = false, togglePresent = false, triggerAttached = false,
+  triggerVisible = false, directCommandAnchor = false, agentOnlyAnchor = false,
+} = {}) {
+  if (panelVisible) return "agent_panel";
+  if (togglePressed) return "agent_mode";
+  if (triggerAttached && !togglePresent && directCommandAnchor) return "direct_command";
+  if (triggerVisible) return "classic";
+  if (triggerAttached && !togglePresent && agentOnlyAnchor) return "agent_only";
+  return "unknown";
+}
+
+// --- 0.8.26: relación de aspecto por ligadura / token entero (panel migrado) ---
+export const IMAGE_ASPECT_LIGATURES = {
+  "16:9": "crop_16_9", "9:16": "crop_9_16", "1:1": "crop_square", "4:3": "crop_landscape", "3:4": "crop_portrait",
+};
+export const VIDEO_ASPECT_LIGATURES = { "16:9": "crop_16_9", "9:16": "crop_9_16" };
+export function aspectLigature(aspect, { video = false } = {}) {
+  const map = video ? VIDEO_ASPECT_LIGATURES : IMAGE_ASPECT_LIGATURES;
+  return map[aspect] || null;
+}
+// `1:1` no debe casar dentro de `21:1` ni de `1:16`: token de ratio completo.
+export function aspectTokenMatches(text, token) {
+  const t = String(token ?? "").trim();
+  if (!t) return false;
+  return new RegExp(`(?<![\\d:])${escapeRe(t)}(?![\\d:])`).test(String(text ?? ""));
+}
+
+// --- 0.8.26: controles de cantidad y duración (radios del panel migrado) ---
+const SINGLE_IMAGE_PHRASES = /^(?:imagen\s+[uú]nica|[uú]nica\s+imagen|single\s+image|one\s+image|imagem\s+[uú]nica|uma\s+imagem|image\s+unique|une\s+image|einzelbild|nur\s+ein\s+bild)$/i;
+const COUNT_OPTION_RE = /^\s*(?:x\s*)?(\d+)(?!\d)(?!\s*[:/])(?!\s*(?:[pPkK]|s\b|Sek\b|giây\b|giay\b|seg\b|segundos?\b|seconds?\b))\s*(?:x|[-\p{L}\s]+)?$/iu;
+// Cantidad ofrecida por una opción (x1, x 1, 1, 1 imagen, 1x, 1 vez, 1-mal, «imagen única»).
+// Rechaza duraciones (8 s, 8 giây), resoluciones (480p, 4K) y ratios (16:9, 1:1).
+export function parseCountOption(text) {
+  const s = String(text ?? "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+  if (!s) return null;
+  if (SINGLE_IMAGE_PHRASES.test(s)) return 1;
+  const m = COUNT_OPTION_RE.exec(s);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+// Opciones de cantidad presentes en una lista de etiquetas. `hits` son las de `wanted`.
+// Solo se exige x1 cuando `hasOptions` (si el panel no ofrece fila de cantidad, se omite).
+export function countOptionInfo(texts, wanted = 1) {
+  const list = Array.isArray(texts) ? texts : [texts];
+  const options = [];
+  list.forEach((text, index) => {
+    const count = parseCountOption(text);
+    if (count != null) options.push({ index, text: String(text ?? "").trim(), count });
+  });
+  const hits = options.filter((o) => o.count === wanted);
+  return { hasOptions: options.length > 0, options, hits, ok: options.length > 0 && hits.length === 1 };
+}
+
+// Duración por su número entero (8s, 8 s, 8 giây, 8 seg): rechaza 480p, 4K, 4x y ratios.
+const DURATION_OPTION_RE = /^\s*(\d+)(?!\d)(?!\s*[:/])(?!\s*[pPkKxX]\b)\D*$/i;
+export function durationSeconds(label) {
+  const raw = String(label ?? "").replace(/\u00a0/g, " ");
+  const candidates = [toggleLabel(raw), ...raw.split(/\n+/).map((s) => toggleLabel(s))];
+  for (const s of candidates) {
+    const m = DURATION_OPTION_RE.exec(s);
+    if (m) return Number(m[1]);
+  }
+  return null;
+}
+export function durationOptionMatches(text, wanted) {
+  const a = durationSeconds(text);
+  const b = durationSeconds(wanted);
+  return a != null && b != null && a === b;
+}
+export function resolutionMatches(text, resolution) {
+  const want = String(resolution ?? "").trim().toLowerCase();
+  if (!/^\d{3,4}p$/.test(want)) return false;
+  const m = /(?:^|[^\d])(\d{3,4})\s*[pP]\b/.exec(String(text ?? ""));
+  return !!m && `${m[1]}p` === want;
+}
+
+// --- 0.8.26: barra de duración de Omni 1.2 (panel migrado) ---
+// min=0, max 7 (3–10 s) o 12 (3–15 s), step=1. Cualquier otra escala se rechaza.
+export function isValidDurationSlider({ min, max, step } = {}) {
+  const n = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
+  const mn = n(min), mx = n(max), st = n(step);
+  return mn === 0 && (mx === 7 || mx === 12) && st === 1;
+}
+// Plan para fijar `seconds` (3–15 s): índice = segundos - 3. No recorta (clamp) una
+// duración que la cuenta no ofrece: devuelve ok:false.
+export function durationSliderPlan(seconds, { min = 0, max = SLIDER_MAX_VALUE, step = 1, baseSeconds = SLIDER_BASE_SECONDS, enabled = true } = {}) {
+  if (!isValidDurationSlider({ min, max, step })) return { ok: false, reason: "slider-range-cambiada" };
+  const sec = typeof seconds === "string" ? durationSeconds(seconds) : Number(seconds);
+  const maxN = Number(max);
+  const index = sec - baseSeconds;
+  if (!Number.isInteger(index) || index < Number(min) || index > maxN) {
+    return { ok: false, reason: "duracion-no-ofrecida", maxSeconds: baseSeconds + maxN };
+  }
+  if (!enabled) return { ok: false, reason: "slider-deshabilitado" };
+  return { ok: true, index, seconds: sec };
 }
 // ¿La etiqueta del botón de ajustes ("Video · 360p · 7 s\ncrop_9_16\nx1") muestra esa duración? Token entero.
 export function labelShowsDuration(settingsLabel, label) {
@@ -450,19 +593,33 @@ export function isAgentChipOn(c) {
   return /(^|[\s_-])(checked|selected|active)\b|chip-checked|--selected/.test(String(c.cls || ""));
 }
 
-// cands = [{ key, text, cls }]: prefiere el de la clase conocida; si no, el control cuyo
-// texto es exactamente "Agente"/"Agent".
+// cands = [{ key, text, cls, inSwitch }]. 0.8.26: dos builds (chip clásico y
+// flow-agent-mode-switch > button.switch) y etiquetas «Flow agent»/«Agente»/«Agent».
+// `agent-action-button` es otro botón (ajustes/acciones del agente): NUNCA se elige.
 export function pickAgentChip(cands) {
   const list = cands || [];
-  return list.find((c) => /\bagent-mode-chip\b/.test(String(c.cls || ""))) ||
-    list.find((c) => /^(agente|agent)$/i.test(String(c.text || "").trim())) || null;
+  const clsOf = (c) => String(c.cls || "");
+  const isChip = (c) => /\bagent-mode-chip\b/.test(clsOf(c));
+  const isSwitch = (c) => /\bswitch\b/.test(clsOf(c)) && (c.inSwitch === true || /agent-mode-switch/.test(clsOf(c)));
+  const isGenericAgentAction = (c) => /\bagent-action-button\b/.test(clsOf(c)) && !isChip(c) && !isSwitch(c);
+  const usable = list.filter((c) => !isGenericAgentAction(c));
+  return usable.find(isChip) ||
+    usable.find(isSwitch) ||
+    usable.find((c) => /^(flow agent|agente|agent)$/i.test(String(c.text || "").trim())) || null;
 }
 
-// Con el Agente ampliado como panel lateral (flow-agent-panel) Flow quita el botón «Agente» de
-// la caja: hay que cerrar el panel (su «Cerrar», icono close) y entonces vuelve el botón, encendido
-// (visto en vivo 2026-11-02). cands = [{ key, label (aria-label), icon }].
+// Botón de cierre del panel de agente (flow-agent-panel): debe estar dentro del panel y
+// FUERA de flow-creative-agent-prompt-box; icono right_panel_close/close o aria-label exacto
+// close/cerrar. Si hay más de una coincidencia estructural devuelve null (nunca adivina).
+// cands = [{ key, label, icon, inPanel?, inAgentPromptBox? }].
 export function pickAgentPanelClose(cands) {
-  return (cands || []).find((c) => /^(cerrar|close)$/i.test(String(c.label ?? "").trim()) || String(c.icon ?? "").trim() === "close") || null;
+  const hits = (cands || []).filter((c) => {
+    if (c.inPanel === false || c.inAgentPromptBox === true) return false;
+    const icon = String(c.icon ?? "").trim();
+    const label = String(c.label ?? "").trim();
+    return icon === "right_panel_close" || icon === "close" || /^(cerrar|close)$/i.test(label);
+  });
+  return hits.length === 1 ? hits[0] : null;
 }
 
 // Señal inequívoca de modo Agente aunque no se encuentre su botón: el menú de ajustes no

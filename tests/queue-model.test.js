@@ -21,6 +21,14 @@ import {
   REF_MISSING,
   MAX_FAIL_ROUNDS,
   MAX_DOWNLOAD_RETRIES,
+  batchPauseMessage,
+  DIRECT_COMMAND_FAILED,
+  COMPOSER_UI_UNKNOWN,
+  MODEL_AMBIGUOUS,
+  MODEL_PICKER_HIDDEN,
+  SETTINGS_NOT_CLOSED,
+  AGENT_MODE_ON,
+  requeueWithoutAttempt,
 } from "../shared/queue-model.js";
 
 const item = (id, extra = {}) => ({
@@ -149,4 +157,24 @@ test("startPatch y retryPatch no pisan la cola de un bucle vivo", () => {
   assert.equal(retried.queue[0].status, "pending");
   const noErrors = retryPatch({ queue: [item("a")] }, false);
   assert.deepEqual(noErrors, { queue: [item("a")] });
+});
+
+test("errores 0.8.26: textos claros y pausa por código base antes de «:»", () => {
+  assert.match(errorText(`${DIRECT_COMMAND_FAILED}:motion_blur`), /comando directo/i);
+  assert.match(errorText(COMPOSER_UI_UNKNOWN), /compositor|caja de prompt/i);
+  assert.match(errorText(`${MODEL_AMBIGUOUS}:Nano Banana Pro`), /Nano Banana Pro/);
+  assert.match(errorText(MODEL_PICKER_HIDDEN), /selector de modelo/i);
+  assert.match(errorText(SETTINGS_NOT_CLOSED), /panel de ajustes/i);
+  assert.match(batchPauseMessage(AGENT_MODE_ON), /Flow agent|panel de agente/i);
+
+  for (const code of [DIRECT_COMMAND_FAILED, COMPOSER_UI_UNKNOWN, MODEL_AMBIGUOUS, MODEL_PICKER_HIDDEN, SETTINGS_NOT_CLOSED]) {
+    assert.ok(batchPauseMessage(code), `debe pausar: ${code}`);
+    assert.equal(batchPauseMessage(`${code}:detalle`), batchPauseMessage(code), `pausa con prefijo: ${code}`);
+  }
+  assert.equal(batchPauseMessage("timeout"), null);
+  assert.equal(batchPauseMessage("otro:detalle"), null);
+  const queue = [item("a", { status: "running", attempts: 1 })];
+  const paused = requeueWithoutAttempt(queue, "a");
+  assert.equal(paused[0].status, "pending");
+  assert.equal(paused[0].attempts, 1);
 });

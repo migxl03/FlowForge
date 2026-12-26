@@ -77,6 +77,13 @@ export const HELP_SECTIONS = [
         a: ["Tu cuenta de Flow no ofrece ese modelo o esa duración. Elige otro en Ajustes → Vídeo. FlowForge se detiene a propósito para no gastar créditos de más."],
       },
       {
+        q: "«Modo agente activo» o «La interfaz de Flow no se reconoce»",
+        a: [
+          "Flow cambió en diciembre de 2026: si está abierto el panel de agente o el interruptor «Agente»/«Flow agent», FlowForge intenta cerrarlo y apagarlo una sola vez. Si no lo consigue, se detiene sin generar.",
+          "Cierra el panel de agente o apaga «Agente»/«Flow agent» a mano, recarga Flow (F5) y vuelve a pulsar Iniciar. Si sigue diciendo interfaz desconocida, pulsa «Diagnóstico» y comprueba que estás dentro de un proyecto con la caja de prompt visible.",
+        ],
+      },
+      {
         q: "El panel sale en blanco o con errores",
         steps: [
           "Abre chrome://extensions.",

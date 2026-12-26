@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FlowForge",
-  "version": "0.8.25",
+  "version": "0.8.26",
   "description": "Automatiza lotes de imágenes y vídeos en Google Flow con clics reales, cola persistente y descargas ordenadas.",
   "permissions": [
     "storage",
@@ -45,6 +45,9 @@
       "resources": [
         "content/flow-agent.js",
         "content/selectors.js",
+        "content/flow-dom.js",
+        "content/flow-controls.js",
+        "content/flow-settings.js",
         "content/page-hook.js",
         "shared/messages.js",
         "shared/flow-options.js",

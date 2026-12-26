@@ -43,6 +43,9 @@ export const MSG = {
   // content -> background: escribir texto REAL (CDP Input.insertText) donde esté el foco.
   // execCommand falla si la página no tiene el foco (p. ej. tras pulsar Iniciar en el panel).
   TRUSTED_TEXT: "TRUSTED_TEXT",
+  // 0.8.26: tecla REAL (CDP Input.dispatchKeyEvent) para «/» (abre los comandos directos de
+  // Flow) y «Escape» (cierra menús/paneles). Allowlist estricta en background.
+  TRUSTED_KEY: "TRUSTED_KEY",
   // background -> content: el usuario pulsó Stop; cortar el prompt en curso.
   ABORT_GENERATION: "ABORT_GENERATION",
   // content -> background

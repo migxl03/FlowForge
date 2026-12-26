@@ -1,6 +1,6 @@
 // Verificación estática de la extensión (sin dependencias).
-// Comprueba sintaxis, imports relativos, manifest MV3, recursos referenciados por el HTML,
-// IDs del DOM usados desde el panel y restos de funciones/ajustes eliminados.
+// Comprueba sintaxis JS/MJS, imports relativos, manifest MV3, recursos referenciados por el HTML,
+// IDs del DOM usados desde el panel, alineación de versión/documentación, empaquetado y restos obsoletos.
 // Uso: node scripts/verify.mjs  (o npm run verify)
 
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
 const warnings = [];
-const skipDirs = new Set(["node_modules", ".git", "tests", "scripts"]);
+const skipDirs = new Set(["node_modules", ".git"]);
 
 function fail(message) {
   failures.push(message);
@@ -34,12 +34,12 @@ function walk(dir, out = []) {
 
 const files = walk(ROOT);
 const rel = (file) => relative(ROOT, file).replaceAll("\\", "/");
-const jsFiles = files.filter((f) => extname(f) === ".js");
-const textExtensions = new Set([".js", ".mjs", ".html", ".json", ".css", ".md"]);
+const moduleFiles = files.filter((f) => [".js", ".mjs"].includes(extname(f)));
+const textExtensions = new Set([".js", ".mjs", ".html", ".json", ".css", ".md", ".yml", ".yaml"]);
 const textFiles = files.filter((f) => textExtensions.has(extname(f)));
 
-// 1) Sintaxis de todos los módulos/scripts de la extensión.
-for (const file of jsFiles) {
+// 1) Sintaxis de todos los módulos/scripts (extensión, tests, scripts y QA).
+for (const file of moduleFiles) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     fail(`Sintaxis: ${rel(file)}\n${(r.stderr || r.stdout || "").trim()}`);
@@ -65,14 +65,14 @@ function checkImports(file, text) {
       const clean = spec.split(/[?#]/)[0];
       const target = resolve(dirname(file), clean);
       if (existsSync(target) && statSync(target).isFile()) continue;
-      if (!extname(target) && existsSync(target + ".js")) continue;
+      if (!extname(target) && (existsSync(target + ".js") || existsSync(target + ".mjs"))) continue;
       fail(`Import no resuelto en ${rel(file)}: ${spec}`);
     }
   }
 }
-for (const file of jsFiles) checkImports(file, readFileSync(file, "utf8"));
+for (const file of moduleFiles) checkImports(file, readFileSync(file, "utf8"));
 
-// 4) Manifest MV3.
+// 4) Manifest MV3 y alineación de versión.
 const manifestPath = join(ROOT, "manifest.json");
 let manifest = null;
 try {
@@ -81,8 +81,9 @@ try {
   fail(`manifest.json no es JSON válido: ${e.message}`);
 }
 if (manifest) {
+  const version = String(manifest.version || "");
   if (manifest.manifest_version !== 3) fail("manifest.json: manifest_version debe ser 3");
-  if (!/^\d+\.\d+\.\d+$/.test(String(manifest.version || ""))) fail("manifest.json: version inválida");
+  if (!/^\d+\.\d+\.\d+$/.test(version)) fail("manifest.json: version inválida");
   if (String(manifest.description || "").length > 132) fail("manifest.json: description supera 132 caracteres");
   const allowedPermissions = new Set(["storage", "unlimitedStorage", "downloads", "scripting", "sidePanel", "debugger", "alarms"]);
   for (const p of manifest.permissions || []) {
@@ -111,16 +112,34 @@ if (manifest) {
   for (const f of filesToCheck) {
     if (!existsSync(join(ROOT, f))) fail(`manifest.json: recurso inexistente «${f}»`);
   }
+  for (const f of ["background.js", "story-runner.js", "content/loader.js", "content/flow-agent.js", "content/flow-controls.js", "content/flow-dom.js", "content/flow-settings.js", "content/flow-refs.js", "content/flow-frames.js", "content/selectors.js", "sidepanel/panel.html", "scripts/package-release.mjs", "scripts/verify.mjs", "qa/browser/run-all.mjs"]) {
+    if (!existsSync(join(ROOT, f))) fail(`Falta archivo clave del proyecto: ${f}`);
+  }
   const whatsNew = readFileSync(join(ROOT, "shared/whats-new.js"), "utf8");
   const wnVersion = /WHATS_NEW_VERSION\s*=\s*"([^"]+)"/.exec(whatsNew)?.[1];
-  if (wnVersion !== manifest.version) {
-    fail(`Versión desalineada: manifest ${manifest.version} vs whats-new ${wnVersion ?? "?"}`);
+  if (wnVersion !== version) {
+    fail(`Versión desalineada: manifest ${version} vs whats-new ${wnVersion ?? "?"}`);
   }
   try {
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-    if (pkg.version !== manifest.version) fail(`Versión desalineada: manifest ${manifest.version} vs package.json ${pkg.version}`);
+    if (pkg.version !== version) fail(`Versión desalineada: manifest ${version} vs package.json ${pkg.version}`);
+    for (const script of ["verify", "test", "qa:browser", "package", "qa"]) {
+      if (!pkg.scripts?.[script]) fail(`package.json: falta el script «${script}»`);
+    }
   } catch (e) {
     fail(`package.json no es JSON válido: ${e.message}`);
+  }
+  const zipAsset = `FlowForge-${version}.zip`;
+  const downloadUrl = `https://github.com/migxl03/FlowForge/releases/download/v${version}/${zipAsset}`;
+  for (const doc of ["README.md", "INSTALAR.md"]) {
+    const p = join(ROOT, doc);
+    if (!existsSync(p)) {
+      fail(`Falta ${doc}`);
+      continue;
+    }
+    const text = readFileSync(p, "utf8");
+    if (!text.includes(version)) fail(`${doc}: no menciona la versión ${version}`);
+    if (!text.includes(downloadUrl)) fail(`${doc}: falta el enlace de descarga directa ${downloadUrl}`);
   }
 }
 
@@ -179,7 +198,7 @@ const stalePatterns = [
   "sidepanel/security.js",
   "shared/pin-core.js",
 ];
-for (const file of files.filter((f) => [".js", ".html", ".json", ".css"].includes(extname(f)))) {
+for (const file of files.filter((f) => [".js", ".html", ".json", ".css"].includes(extname(f)) && !rel(f).startsWith("qa/") && !rel(f).startsWith("tests/"))) {
   const text = readFileSync(file, "utf8");
   for (const pattern of stalePatterns) {
     if (text.includes(pattern)) fail(`Referencia obsoleta «${pattern}» en ${rel(file)}`);
@@ -199,4 +218,4 @@ if (failures.length) {
   for (const f of failures) console.error("  - " + f);
   process.exit(1);
 }
-console.log(`Verificación OK: ${jsFiles.length} archivos JS, ${files.length} archivos revisados.`);
+console.log(`Verificación OK: ${moduleFiles.length} archivos JS/MJS, ${files.length} archivos revisados.`);

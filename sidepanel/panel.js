@@ -770,7 +770,8 @@ if (diagnoseBtn) diagnoseBtn.onclick = async () => {
     }
     if (d.contentScript) {
       const c = d.contentScript;
-      msg += `\n\n--- Content Script ---\nURL: ${c.url}\nreadyState: ${c.readyState}\nPrompt input: ${c.hasPromptInput ? "✓" : "✗"}\nSettings btn: ${c.hasSettingsButton ? "✓" : "✗"}\nGenerate btn: ${c.hasGenerateButton ? "✓" : "✗"}\nGenerate disabled: ${c.generateButtonDisabled ? "SÍ" : "NO"}\nAgent mode: ${c.agentModeChip ? "SÍ" : "NO"}\nAgent panel: ${c.agentPanelOpen ? "ABIERTO" : "cerrado"}\nHook version: ${c.hookVersion}\nSettings label: ${c.settingsButtonText || "vacío"}`;
+      const composerNames = { classic: "clásico", direct_command: "agent-centric (comando directo)", agent_mode: "modo agente activo", agent_panel: "panel de agente abierto", agent_only: "solo-agente", unknown: "desconocido" };
+      msg += `\n\n--- Content Script ---\nURL: ${c.url}\nreadyState: ${c.readyState}\nPrompt input: ${c.hasPromptInput ? "✓" : "✗"}\nSettings btn: ${c.hasSettingsButton ? "✓" : "✗"}\nGenerate btn: ${c.hasGenerateButton ? "✓" : "✗"}\nGenerate disabled: ${c.generateButtonDisabled ? "SÍ" : "NO"}\nCompositor: ${composerNames[c.composer] || c.composer || "?"}\nAgent-centric: ${c.agentCentric ? "SÍ" : "NO"}\nAgent mode: ${c.agentModeChip ? "chip" : c.agentModeSwitch ? "switch" : "no"}\nAgent panel: ${c.agentPanelOpen ? "ABIERTO" : "cerrado"}\nAjustes: ${c.settingsPane ? "panel " + c.settingsPane : "cerrado"}\nBotón ajustes visible: ${c.settingsTriggerVisible ? "SÍ" : "NO"}\nChip directo: ${c.directCommandChip || "no"}\nOverlays bloqueantes: ${c.blockingOverlays ?? 0}\nHook version: ${c.hookVersion}\nSettings label: ${c.settingsButtonText || "vacío"}`;
     }
     console.log("[FlowForge] Diagnóstico completo:", d);
     alert(msg);
