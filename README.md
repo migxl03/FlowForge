@@ -1,4 +1,4 @@
-# FlowForge 0.8.26
+# FlowForge 0.8.27
 
 Extensión de Chrome (Manifest V3) para automatizar lotes de imágenes y vídeos en Google Flow: cola persistente, referencias con etiquetas, Foto→Vídeo, Historia, pausas anti-límites y descargas ordenadas.
 
@@ -6,7 +6,7 @@ Extensión de Chrome (Manifest V3) para automatizar lotes de imágenes y vídeos
 
 ## Descargar e instalar en un clic
 
-**[Descargar FlowForge 0.8.26 (ZIP)](https://github.com/migxl03/FlowForge/releases/download/v0.8.26/FlowForge-0.8.26.zip)** · [Última versión publicada](https://github.com/migxl03/FlowForge/releases/latest) · [Notas de la versión](https://github.com/migxl03/FlowForge/releases/tag/v0.8.26)
+**[Descargar FlowForge 0.8.27 (ZIP)](https://github.com/migxl03/FlowForge/releases/download/v0.8.27/FlowForge-0.8.27.zip)** · [Última versión publicada](https://github.com/migxl03/FlowForge/releases/latest) · [Notas de la versión](https://github.com/migxl03/FlowForge/releases/tag/v0.8.27)
 
 1. Descarga el ZIP con el botón anterior y descomprímelo (dentro verás la carpeta `flowforge` con `manifest.json`).
 2. Abre `chrome://extensions` en Chrome.
@@ -19,6 +19,15 @@ Si ya tenías FlowForge instalada, sustituye los archivos por los de la nueva ca
 También puedes cargar directamente esta carpeta del repositorio si has clonado el código fuente.
 
 Permisos: `storage`, `unlimitedStorage`, `downloads`, `scripting`, `sidePanel`, `debugger` y `alarms`; host único `https://flow.google.com/*`. El permiso `debugger` es necesario para emitir clics/teclas reales (`isTrusted`) que Flow exige para generar.
+
+## Novedades 0.8.27: diagnóstico fiable también sin lote en marcha
+
+- **Diagnóstico sin lote.** El botón «Diagnóstico» consulta la pestaña de Flow activa aunque no haya un lote en marcha y muestra la sección «Content Script» (compositor, ajustes, overlays, etc.) en lugar de decir «NO CONECTADO» cuando el ping ya respondía.
+- **Estado real de la conexión.** El resumen distingue «conectado (tab …, sin lote en marcha)» de «sin respuesta (tab …)» y muestra el error concreto si el content script no contesta.
+- **Versión real del hook de red.** `page-hook.js` deja su versión en `<html data-flowforge-hook="…">`; el diagnóstico la lee desde el mundo aislado y deja de mostrar `0` cuando el hook está instalado (por ejemplo, `4`).
+- **Pings más claros.** Las líneas de ping se muestran como `Ping tab <id>: OK/FALLO`.
+
+Sin cambios en la generación ni en los selectores de Flow.
 
 ## Novedades 0.8.26: compatible con el nuevo compositor de Flow (diciembre 2026)
 
@@ -80,6 +89,7 @@ gh release create vX.Y.Z dist/FlowForge-X.Y.Z.zip --title "FlowForge X.Y.Z" --ge
 9. **Descarga interrumpida**: cancela una descarga desde Chrome. El ítem no debe quedar como HECHA; los errores pasajeros se reintentan hasta 3 veces.
 10. **Accesibilidad**: con Tab recorre pestañas de Ajustes/Pantalla (flechas para cambiar), abre el diálogo de referencias, comprueba que Escape cancela y que el foco vuelve al botón de origen.
 11. **Nuevo compositor (0.8.26)**: con un proyecto en Flow, genera una imagen y un vídeo; si aparece el panel de agente o el switch «Flow agent», la extensión debe cerrarlo/apagarlo y continuar. Si Flow no permite fijar el modo o el formato pedidos, debe avisar en el panel y no gastar créditos.
+12. **Diagnóstico (0.8.27)**: con el lote parado, pulsa «Diagnóstico»; debe indicar «Content script: conectado (tab …, sin lote en marcha)», mostrar la sección «Content Script (tab …)» y «Hook version: 4».
 
 ## Arquitectura
 

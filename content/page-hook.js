@@ -18,7 +18,18 @@
   // viejo sigue vivo en la página. Si solo comprobáramos "ya hay hook", el nuevo
   // (p. ej. el que reconoce vídeos) nunca se instalaría. Subir al cambiar la detección.
   const HOOK_VERSION = 4; // 4: XHR load una sola vez + fetch con Request/URL (2026-12)
-  if (Number(window.__flowAutomatorHooked) >= HOOK_VERSION) return;
+  // El content script vive en el mundo aislado y no ve window.__flowAutomatorHooked.
+  // Dejamos la versión instalada en <html> (mismo nombre en flow-agent.js, DIAGNOSE).
+  const HOOK_ATTR = "data-flowforge-hook";
+  const markHook = (version) => {
+    try { document.documentElement?.setAttribute(HOOK_ATTR, String(version)); } catch (e) {}
+  };
+  const installed = Number(window.__flowAutomatorHooked) || 0;
+  if (installed >= HOOK_VERSION) {
+    // Hook vivo de una carga anterior de la extensión: solo refrescamos la marca del DOM.
+    markHook(installed);
+    return;
+  }
 
   // batchexecute trae JSON dentro de JSON: la URL del vídeo llega con escapes DOBLES
   // (\u0026). Un solo nivel la cortaba en «?Expires» (sin firma, 403). Se repite hasta
@@ -102,5 +113,6 @@
   };
 
   window.__flowAutomatorHooked = HOOK_VERSION;
+  markHook(HOOK_VERSION);
   console.log("[FlowForge] page-hook instalado (intercepta generación)");
 })();

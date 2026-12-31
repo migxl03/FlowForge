@@ -1,8 +1,8 @@
-# Instalar FlowForge 0.8.26
+# Instalar FlowForge 0.8.27
 
 ## Descarga en un clic
 
-**[Descargar FlowForge-0.8.26.zip](https://github.com/migxl03/FlowForge/releases/download/v0.8.26/FlowForge-0.8.26.zip)**
+**[Descargar FlowForge-0.8.27.zip](https://github.com/migxl03/FlowForge/releases/download/v0.8.27/FlowForge-0.8.27.zip)**
 
 1. Pulsa el enlace anterior y descomprime el ZIP (contiene la carpeta `flowforge` con `manifest.json`).
 2. En Chrome abre `chrome://extensions`.

@@ -760,18 +760,25 @@ if (diagnoseBtn) diagnoseBtn.onclick = async () => {
   const res = await send({ type: MSG.DIAGNOSE });
   if (res?.ok && res.diag) {
     const d = res.diag;
-    let msg = `Extensión: v${d.version}\nPestañas Flow: ${d.flowTabs}\nContent script: ${d.batchTabId ? "conectado (tab " + d.batchTabId + ")" : "NO CONECTADO"}\nDepurador: ${d.attachedDebuggerTab ? "adjunto (tab " + d.attachedDebuggerTab + ")" : "no"}\nLote: ${d.isRunning ? "en marcha" : "parado"} (${d.queueLength} items)\n`;
+    const csTabId = d.contentScriptTabId ?? d.batchTabId ?? null;
+    const csState = d.contentScript
+      ? `conectado (tab ${csTabId ?? "?"}${d.batchTabId ? "" : ", sin lote en marcha"})`
+      : csTabId
+        ? `sin respuesta (tab ${csTabId})`
+        : "NO CONECTADO";
+    let msg = `Extensión: v${d.version}\nPestañas Flow: ${d.flowTabs}\nContent script: ${csState}\nDepurador: ${d.attachedDebuggerTab ? "adjunto (tab " + d.attachedDebuggerTab + ")" : "no"}\nLote: ${d.isRunning ? "en marcha" : "parado"} (${d.queueLength} items)\n`;
     if (d.tabsInfo?.length) {
       msg += "\nPestañas:\n" + d.tabsInfo.map(t => `  - tab ${t.id}: ${t.active ? "ACTIVA" : ""} ${t.url}`).join("\n");
     }
     // Ping results
     for (const [k, v] of Object.entries(d)) {
-      if (k.startsWith("ping_")) msg += `\nPing ${k}: ${v ? "OK" : "FALLO"}`;
+      if (k.startsWith("ping_")) msg += `\nPing tab ${k.slice(5)}: ${v ? "OK" : "FALLO"}`;
     }
+    if (d.contentScriptError) msg += `\nError content script: ${d.contentScriptError}`;
     if (d.contentScript) {
       const c = d.contentScript;
       const composerNames = { classic: "clásico", direct_command: "agent-centric (comando directo)", agent_mode: "modo agente activo", agent_panel: "panel de agente abierto", agent_only: "solo-agente", unknown: "desconocido" };
-      msg += `\n\n--- Content Script ---\nURL: ${c.url}\nreadyState: ${c.readyState}\nPrompt input: ${c.hasPromptInput ? "✓" : "✗"}\nSettings btn: ${c.hasSettingsButton ? "✓" : "✗"}\nGenerate btn: ${c.hasGenerateButton ? "✓" : "✗"}\nGenerate disabled: ${c.generateButtonDisabled ? "SÍ" : "NO"}\nCompositor: ${composerNames[c.composer] || c.composer || "?"}\nAgent-centric: ${c.agentCentric ? "SÍ" : "NO"}\nAgent mode: ${c.agentModeChip ? "chip" : c.agentModeSwitch ? "switch" : "no"}\nAgent panel: ${c.agentPanelOpen ? "ABIERTO" : "cerrado"}\nAjustes: ${c.settingsPane ? "panel " + c.settingsPane : "cerrado"}\nBotón ajustes visible: ${c.settingsTriggerVisible ? "SÍ" : "NO"}\nChip directo: ${c.directCommandChip || "no"}\nOverlays bloqueantes: ${c.blockingOverlays ?? 0}\nHook version: ${c.hookVersion}\nSettings label: ${c.settingsButtonText || "vacío"}`;
+      msg += `\n\n--- Content Script${csTabId ? " (tab " + csTabId + ")" : ""} ---\nURL: ${c.url}\nreadyState: ${c.readyState}\nPrompt input: ${c.hasPromptInput ? "✓" : "✗"}\nSettings btn: ${c.hasSettingsButton ? "✓" : "✗"}\nGenerate btn: ${c.hasGenerateButton ? "✓" : "✗"}\nGenerate disabled: ${c.generateButtonDisabled ? "SÍ" : "NO"}\nCompositor: ${composerNames[c.composer] || c.composer || "?"}\nAgent-centric: ${c.agentCentric ? "SÍ" : "NO"}\nAgent mode: ${c.agentModeChip ? "chip" : c.agentModeSwitch ? "switch" : "no"}\nAgent panel: ${c.agentPanelOpen ? "ABIERTO" : "cerrado"}\nAjustes: ${c.settingsPane ? "panel " + c.settingsPane : "cerrado"}\nBotón ajustes visible: ${c.settingsTriggerVisible ? "SÍ" : "NO"}\nChip directo: ${c.directCommandChip || "no"}\nOverlays bloqueantes: ${c.blockingOverlays ?? 0}\nHook version: ${c.hookVersion}\nSettings label: ${c.settingsButtonText || "vacío"}`;
     }
     console.log("[FlowForge] Diagnóstico completo:", d);
     alert(msg);

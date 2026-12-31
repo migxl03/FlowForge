@@ -831,11 +831,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         for (const t of tabs) {
           diag[`ping_${t.id}`] = await pingTab(t.id);
         }
-        // También preguntar al content script si hay pestaña conectada
-        if (batchTabId) {
+        // Preguntar al content script: la pestaña del lote en marcha o, si no hay lote,
+        // la primera pestaña de Flow que respondió al ping (mismo orden que findFlowTab).
+        // Antes solo se consultaba con lote en marcha y el panel decía «NO CONECTADO»
+        // aunque el ping hubiera ido bien.
+        let csTabId = batchTabId;
+        if (csTabId == null) {
+          const focused = await chrome.windows.getLastFocused().catch(() => null);
+          const ordered = orderFlowTabs(tabs, focused?.id ?? null, null);
+          csTabId = ordered.find((t) => diag[`ping_${t.id}`])?.id ?? null;
+        }
+        if (csTabId != null) {
+          diag.contentScriptTabId = csTabId;
           try {
-            const csDiag = await chrome.tabs.sendMessage(batchTabId, { type: MSG.DIAGNOSE });
+            const csDiag = await chrome.tabs.sendMessage(csTabId, { type: MSG.DIAGNOSE });
             if (csDiag?.ok) diag.contentScript = csDiag.diag;
+            else diag.contentScriptError = "sin respuesta";
           } catch (e) {
             diag.contentScriptError = e?.message || String(e);
           }

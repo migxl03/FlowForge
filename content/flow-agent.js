@@ -36,6 +36,9 @@ import {
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
+// Marca que page-hook.js (mundo de la página) escribe en <html> con la versión del hook.
+// El mundo aislado no ve window.__flowAutomatorHooked; leer el DOM sí refleja la realidad.
+const PAGE_HOOK_ATTR = "data-flowforge-hook";
 // Stop del usuario: corta las esperas del prompt en curso (se reinicia con cada GENERATE).
 let aborted = false;
 const sleep = (ms) => new Promise((r, j) => setTimeout(() => (aborted ? j(new Error(STOPPED)) : r()), ms));
@@ -921,7 +924,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       settingsButtonText: $(SELECTORS.settingsButton)?.innerText || null,
       generateButtonDisabled: $(SELECTORS.generateButton)?.disabled,
       promptInputText: $(SELECTORS.promptInput)?.innerText?.slice(0, 100) || null,
-      hookVersion: window.__flowAutomatorHooked || 0,
+      hookVersion: Number(document.documentElement?.getAttribute(PAGE_HOOK_ATTR)) || 0,
       selectorKeys: Object.keys(SELECTORS),
     };
     sendResponse({ ok: true, diag });
